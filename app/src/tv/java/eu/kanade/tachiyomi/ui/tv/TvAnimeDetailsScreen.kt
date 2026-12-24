@@ -130,17 +130,22 @@ private fun TvAnimeDetailsContent(
     val episodes = state.processedEpisodes
     val seasons = state.processedSeasons
     val hasItems = if (isSeasons) seasons.isNotEmpty() else episodes.isNotEmpty()
+    val contentInset = 16.dp
 
     Column(
         modifier = modifier.padding(horizontal = 32.dp, vertical = 24.dp),
     ) {
-        TvAnimeHeader(anime = anime, state = state)
+        TvAnimeHeader(
+            anime = anime,
+            state = state,
+            modifier = Modifier.padding(horizontal = contentInset),
+        )
         Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = composeStringResource(if (isSeasons) R.string.tv_seasons else R.string.tv_episodes),
             style = TvMaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(bottom = 14.dp),
+            modifier = Modifier.padding(start = contentInset, end = contentInset, bottom = 14.dp),
         )
         if (!hasItems) {
             TvMessageSurface(
@@ -157,7 +162,12 @@ private fun TvAnimeDetailsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(
+                    start = contentInset,
+                    end = contentInset,
+                    top = 6.dp,
+                    bottom = 24.dp,
+                ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (isSeasons) {
@@ -218,6 +228,7 @@ private fun TvAnimeDetailsContent(
 private fun TvAnimeHeader(
     anime: Anime,
     state: AnimeViewModel.State.Success,
+    modifier: Modifier = Modifier,
 ) {
     val description = remember(anime.description) {
         anime.description
@@ -231,7 +242,7 @@ private fun TvAnimeHeader(
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         AnimeCover.Book(

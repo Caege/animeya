@@ -72,6 +72,7 @@ fun TvLibraryScreen(
 
     val activeCategory = state.activeCategory
     val items = activeCategory?.let { state.getItemsForCategory(it) }.orEmpty()
+    val contentInset = 16.dp
 
     LaunchedEffect(focusRequest) {
         if (focusRequest > 0) pendingFocus = true
@@ -103,7 +104,7 @@ fun TvLibraryScreen(
                 Text(
                     text = stringResource(MR.strings.label_library),
                     style = TvMaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(bottom = 20.dp),
+                    modifier = Modifier.padding(start = contentInset, bottom = 20.dp),
                 )
 
                 val categories = state.displayedCategories
@@ -111,7 +112,11 @@ fun TvLibraryScreen(
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(bottom = 20.dp),
+                        contentPadding = PaddingValues(
+                            start = contentInset,
+                            end = contentInset,
+                            bottom = 20.dp,
+                        ),
                     ) {
                         items(count = categories.size, key = { index -> categories[index].id }) { index ->
                             val category = categories[index]
@@ -162,7 +167,7 @@ fun TvLibraryScreen(
                         text = categoryLabel(activeCategory),
                         style = TvMaterialTheme.typography.titleMedium,
                         color = TvMaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 20.dp),
+                        modifier = Modifier.padding(start = contentInset, bottom = 20.dp),
                     )
                 }
 
@@ -178,8 +183,10 @@ fun TvLibraryScreen(
                         val gridHorizontalSpacing = 20.dp
                         val gridVerticalSpacing = 20.dp
                         val gridMinCellWidth = 190.dp
+                        val gridAvailableWidth = (maxWidth - (contentInset + contentInset))
+                            .coerceAtLeast(0.dp)
                         val columnCount = (
-                            (maxWidth + gridHorizontalSpacing) /
+                            (gridAvailableWidth + gridHorizontalSpacing) /
                                 (gridMinCellWidth + gridHorizontalSpacing)
                             )
                             .toInt()
@@ -187,7 +194,12 @@ fun TvLibraryScreen(
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(columnCount),
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp),
+                            contentPadding = PaddingValues(
+                                start = contentInset,
+                                end = contentInset,
+                                top = 8.dp,
+                                bottom = 28.dp,
+                            ),
                             horizontalArrangement = Arrangement.spacedBy(gridHorizontalSpacing),
                             verticalArrangement = Arrangement.spacedBy(gridVerticalSpacing),
                         ) {
