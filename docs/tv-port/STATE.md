@@ -7,9 +7,9 @@
 - **Updated:** 2026-12-24
 - **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`; pushed to `origin/tv-port`, fork default branch)
 - **Remotes:** `origin` = fork <https://github.com/Caege/animeya.git> (renamed from `Caege/Animiru`; still forked from `animiruorg/Animiru`); `upstream` = <https://github.com/animiruorg/Animiru.git>. `animiru-new-main` mirrors upstream and tracks `upstream/animiru-new-main`; push TV work to `origin tv-port`. `Caege/animeruTv` is an old standalone non-fork copy — ignore.
-- **HEAD:** `0cf37295c` — `tv: C3 TV playback screen with D-pad controls and track switching` (plus C3-close doc update)
-- **Current checkpoint:** **C3 complete** — next is C4
-- **Next checkpoint:** C4 — Browse, Search, Extensions, Sources
+- **HEAD:** `ae9340f9c` — `tv: C4 TV browse (sources, extensions, repositories), source grid, and global search` (plus C4-close doc update)
+- **Current checkpoint:** **C4 complete** — next is C5
+- **Next checkpoint:** C5 — Secondary screens & pruning phone-only features
 
 ## Checkpoint log
 
@@ -19,7 +19,8 @@
 | C1 | done | `de1a570a0` | `:app:assembleTvDebug` BUILD SUCCESSFUL (2m39s); `:app:assembleMobileDebug` BUILD SUCCESSFUL (1m14s); `:app:spotlessCheck` PASS; `aapt2 dump badging` shows `package='xyz.Quickdev.Animiru.mi.tv.dev'`, `banner='res/drawable-xhdpi-v4/tv_banner.png'`, `leanback-launchable-activity: eu.kanade.tachiyomi.ui.tv.TvMainActivity`; installed `app-tv-x86-debug.apk` on `Television_720p` (emulator-5556, x86 API 36 AOSP TV); launched via `monkey -c LEANBACK_LAUNCHER` → `TvMainActivity` top resumed; D-pad rail traversal verified with uiautomator focus dumps (Library/Updates/History/Browse/More, OK selects + moves focus to content, Left returns to rail, Right enters content); Back exits cleanly to `com.google.android.tvlauncher/.MainActivity`, no app FATAL; phone APK reinstalled/launched on `Medium_Phone`, `MainActivity` top resumed, pid 27110 | `tv` flavor + tv-material shell |
 | C2 | done | `8399054ea` | `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` BUILD SUCCESSFUL (45s); installed `app-tv-x86-debug.apk` on `Television_720p` (emulator-5556) with temporary seeded debug DB (12 test anime × 10 episodes inserted via sqlite3 into `tachiyomi.animedb`, not committed); verified on-screen + uiautomator: Library grid renders seeded entries, T1 rail Down/Up switches Library↔Updates placeholder immediately, Right from rail focuses first card, Left within grid moves columns, Left from first column returns focus to selected rail item (bug fixed: previously jumped to More), grid scrolls with Down (12→11→08→06→03 with border/scale focus visible), OK on card opens details with first episode focused (`1 | Episode 1 - Test Entry 12 | Seen`), Down x5 focuses episode 6 with list scroll and fixed header, OK on episode shows placeholder toast (no crash), Back pops details→Library (`Library` rail focused), Back at root exits to `com.google.android.tvlauncher/.MainActivity`, no app FATAL | TV Library grid + details + Navigator3 |
 | C3 | done | `0cf37295c` | `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` BUILD SUCCESSFUL; on `Television_720p` (headless emulator-5556) seeded a local-source anime `ZZ Local Video` (source_id=0, internal storage dir via temp prefs, 3-min MKV with 2 audio + 2 subtitle tracks in app files). Verified: details episode OK launches `TvPlayerActivity`, MKV plays (screenshot); controls auto-hide after 4s while playing; OK pauses (Play button + frozen 0:10 over 2s) and resumes; controls show title/episode/time `x / 3:00`, Play/Pause, ±10s, Subtitles, Audio, Speed 1x, Aspect Fit to screen, Close controls; hidden Left/Right ±10s seek with hint (`+10s` screenshot) and position jumps (0:16→0:45 incl. playback+dump time); Down opens Tracks; Subtitles menu lists Off/#1 English/#2 Japanese, focused Japanese + OK selects primary (`sid=2`, reopen shows Japanese Selected); Audio menu lists Off/English Stereo/Japanese Stereo, select Japanese (`aid=2`), reopen shows Japanese Stereo Selected; Speed cycles to `1.25x`; Aspect cycles to `Aspect Stretched to screen`; Back hides controls then exits to details (`TvMainActivity`), episode DB progress saved `user_last_second_seen=136000`, `state_total_seconds=180000`, `user_seen=1`; no app FATAL | TV player + controls + track menu |
-| C4 | not started | | | next |
+| C4 | done | `ae9340f9c` | `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` BUILD SUCCESSFUL (55s); on `Television_720p` (emulator-5554, offline): Browse rail tab shows Sources/Extensions/Repositories sub-tabs + Search; Sources shows Other header + Local source row focused, OK opens BrowseSource screen (Local source, Popular/Latest, no-results + Retry), Back returns to Browse with Sources tab focus restored; Global Search: Search tab opens field with system IME, typing `TV` via adb shows text, Back hides IME, Right moves focus to Search button (after field Left/Right mapping fix), OK runs search → `No results found` (forced `SourceFilter.All`); Extensions tab shows Refresh + empty state (`Well, this is awkward`); Repositories tab shows Refresh/Add repository + no-repositories message; Add repository opens dialog with focused URL field/system IME, Back hides IME then Back closes dialog; no app FATAL | TV Browse/Search/Extensions/Repos |
+| C5 | not started | | | next |
 | C5 | not started | | | |
 | C6 | not started | | | |
 | C7 | not started | | | |
@@ -35,6 +36,7 @@ See `TODO.md` for details/acceptance.
 | T3 | open | TV Library search, filters, sorting, multi-select actions | C4/C5 |
 | T4 | open | TV details header actions & secondary features | C3/C5 |
 | T5 | open | TV player polish (seekbar scrub, skip-intro, episode picker, delay settings, custom buttons, quality/hoster picker) | C5/C7 |
+| T6 | open | TV Browse/Search/Extensions polish (source options/filters/search, extension search/details, real online/install verification) | C5/C6/C7 |
 
 ## C2 decisions (resolved)
 
@@ -53,11 +55,21 @@ See `TODO.md` for details/acceptance.
 - **Remote key map:** while controls hidden: OK/Enter = play/pause (pausing opens controls), Left/Right = seek ±10s (hint overlay), Up = show controls, Down = open Subtitles menu, Menu = show controls, Back = exit to details (via BackHandler); while controls visible: D-pad moves button focus, OK activates, Menu hides controls, Back hides controls (controls Visible effect requests focus on Play/Pause; hidden effect requests focus on root `Box`); while track overlay open: D-pad moves rows/tabs, OK selects, Back/Menu closes overlay. **`PlayerViewModel.seekBy` takes SECONDS** (fixed bug: initially passed ms and jumped to end).
 - **Progress/seen:** PlayerViewModel `onSecondReached`/`saveHistory` unchanged; TV player exit saved `lastSecondSeen=136000ms` of 180000ms and set `user_seen=1` (75% threshold) in DB. Details episode list shows Seen badge after.
 
+## C4 decisions (resolved)
+
+- **Browse as sub-tabs:** `TvBrowseScreen` has focusable sub-tabs Sources / Extensions / Repositories + Search action; Browse tab content replaces previous placeholder. Routes reused: `BrowseSourceRoute(sourceId, listingQuery=null)` pushed from Sources rows; `GlobalSearchRoute()` pushed from Search action; both entries in `TvApp` NavHost; results/items open `AnimeRoute(id, fromSource=true)`. Back from pushed route returns to Home/Browse (state/focus restored for Sources tab).
+- **Sources:** `metroViewModel<SourcesViewModel>()` + `SourceUiModel` header/items; `LocaleHelper.getSourceDisplayName` for language header; OK opens source; row Left returns to rail; no pin/disable/options/filters yet (T6). Local source appears under Other / Last used.
+- **Source browse:** `assistedMetroViewModel<BrowseSourceViewModel, Factory>`; `animePagerFlowFlow.collectAsLazyPagingItems()`; fixed-column grid with 16dp horizontal inset / 20dp spacing; loading/no-results/error+Retry states; Popular/Latest buttons via `resetFilters` + `setListing`; no source search/filter sheet yet (T6). LocalSource (no folder metadata) yields No results even though folder exists; online sources need network/extension.
+- **Global Search:** `assistedMetroViewModel<GlobalSearchViewModel, Factory>`; `OutlinedTextField` + Search action button; set `SourceFilter.All` on entry (phone default PinnedOnly = zero sources on fresh install). Keyboard/IME: field focus opens system TV IME; `input text` works; Back hides IME; mapping Right on field → Search button and Left on Search button → field because TextField consumes Left/Right for cursor. Flattened results across sources in grid with source subtitle; no source-filter toggle/error summary yet.
+- **Extensions:** `metroViewModel<ExtensionsViewModel>()`; Refresh + Update all (if updates); grouped rows with extension name/version/lang/pkg metadata; trailing action label based on InstallStep/extension state; OK installs Available, cancels in-progress, opens action dialog for Installed/NotLoaded (Trust for Untrusted, Update if hasUpdate, Uninstall, Cancel). Dialog replaces section content, consumes Left/Right, Back closes. Extension search/details screens not built (T6). Emulator offline → available list empty, install/update not exercised.
+- **Repositories:** `metroViewModel<ExtensionStoresViewModel>()`; Refresh + Add repository; `TvStoreDialog` handles Create (URL OutlinedTextField, focused with IME, Add disabled while blank/processing, error message), Confirm, Delete (shows name/url, Delete/Cancel) using viewmodel dialog state; repository list rows show name/url with Delete trailing; empty message. No contact links/copy yet (T6).
+
 ## Open decisions / questions
 
-- **C4 — Browse section:** decide TV Browse content: sources list, extensions management, global search, popular/latest browse source; reuse `BrowseViewModel`/`ExtensionViewModel` etc. Inspect phone `BrowseTab`/`BrowseSourceScreen`/`GlobalSearchScreen` and webview dependencies; consider WebView focus issues on TV. Text input via leanback IME; source browsing needs D-pad-friendly grid/list.
-- **C4/C6 — WebView/auth flows** on TV (extensions, Cloudflare, tracker OAuth): inventory in C4, decide workarounds vs graceful degradation in C6.
-- **T2/T3/T4/T5** scope questions are in `TODO.md`.
+- **C5 — settings and secondary screens:** phone settings tree is large (`SettingsMainScreen` + per-category screens, SearchableSettings, about/licenses, storage, backup/restore, data, appearance, player settings, tracking, connection, etc.). Decide TV approach: reuse ViewModels with TV-specific composables/lists (likely needed; phone settings use Material3 components); audit D-pad focus and simplify onboarding/phone-only entries. Plan also Updates, History, Airing calendar, Downloads queue, backup/restore, local source/SAF considerations, prune cast/widgets/touch gesture settings.
+- **C5/C6 — WebView/auth flows** on TV (Cloudflare, tracker OAuth, extension WebView): extensions/source flows partly tested offline; no WebView route/screens in TV nav yet. Decide workaround vs graceful degradation in C6.
+- **Network verification:** emulator had no network connectivity (`ping` fail); extension store fetch/install/update and non-local source browsing/search results need verification on a network-connected emulator/device (T6).
+- **T2/T3/T4/T5/T6** scope questions are in `TODO.md`.
 
 ## Known issues / gotchas
 
@@ -68,6 +80,8 @@ See `TODO.md` for details/acceptance.
 - Run TV AVD headless: `emulator -avd Television_720p -port 5556 -no-window -no-snapshot-save -no-boot-anim`; inspect focus with `uiautomator dump /sdcard/ui.xml` (look for `focused="true"`). The C2 headless instance was killed after verification.
 - Spotless is enforced: run `.\gradlew.bat :app:spotlessApply` before checkpoint commits.
 - TV Library lacks search/filters/sorting/multi-select (T3); TV details has no header actions (T4); grid focus/scroll resets after returning from details (T2).
+- TV Browse/Search/Extensions/Repositories limitations are in T6; emulator is offline so extension store/fetch/install and online source search/browse remain unverified. LocalSource search returns no results in current test setup; extension/available lists empty without repos/network.
+- TV text input uses system/Leanback IME via M3 `OutlinedTextField`; focusing a field auto-opens the IME; Back hides IME first (second Back performs screen/dialog Back). On-screen keyboard consumes D-pad while visible. Screens map Right/Left manually where fields would otherwise trap focus.
 - TV player limitations (T5): no seekbar scrubbing, skip-intro, episode picker, custom buttons, subtitle/audio delay/appearance, external track add, hoster/quality picker. Track menu uses simple primary `sid`/`aid` selection; selecting an already selected track sets same ID (keeps enabled, unlike phone's toggle-off). Back on TV player at root exits to details; no PiP/cast.
 - `PlayerViewModel.seekBy/seekTo` use **seconds**; `playbackData.position/duration` are seconds; DB progress times are milliseconds.
 - **Seeding test data:** for C2 verification the debug app DB was seeded via `adb run-as` + local `sqlite3.exe` (12 stub anime + 120 episodes). For C3 verification added a local-source anime (`source_id=0`, `id=200`, title `ZZ Local Video`) + episode (`id=2000`, url `TV Local Show/Episode 1.mkv`), copied a generated 3-min MKV (2 audio, 2 subtitle tracks) into app-internal `files/Animiru/localanime/TV Local Show/Episode 1.mkv`, and temporarily added `__APP_STATE_storage_dir = file:///data/user/0/xyz.Quickdev.Animiru.mi.tv.dev/files/Animiru` to shared prefs so `LocalSource` can read it without external-storage permissions. Temporary emulator data only; never commit seeds. `Television_720p` emulator was stopped after verification.
@@ -77,8 +91,9 @@ See `TODO.md` for details/acceptance.
 ```
 You are continuing the Animiru → Android TV port in C:\Users\mrcap\StudioProjects\AnimiruTV.
 Read docs/tv-port/README.md, docs/tv-port/STATE.md, docs/tv-port/TODO.md, and
-docs/tv-port/checkpoints.md first. C3 is complete. Start C4 — Browse, Search, Extensions,
-Sources. Follow the agent workflow in README.md and update STATE.md before ending the session.
+docs/tv-port/checkpoints.md first. C4 is complete. Start C5 — Secondary screens & pruning
+phone-only features. Follow the agent workflow in README.md and update STATE.md before ending
+the session.
 ```
 
 ## Handoff log (append-only)
@@ -160,3 +175,11 @@ Sources. Follow the agent workflow in README.md and update STATE.md before endin
 - Key fixes during verification: seek units bug (`PlayerViewModel.seekBy` takes seconds; changed step from 10000ms to 10s); track selection switched to setting primary `sid`/`aid` + clearing `secondary-sid` (phone `selectSub` otherwise placed the new sub in secondary slot); avoid auto-hide races by waiting for root focus; confirmed focus return.
 - Verified with generated 3-min MKV (2 audio, 2 subtitle tracks) via LocalSource on `Television_720p`: playback renders; controls auto-hide/show; pause freezes position; resume advances; seek ±10s shows hint and moves position; subtitle menu selects Japanese (verified reopened Selected), audio menu selects Japanese Stereo (verified reopened Selected); speed cycles 1x→1.25x; aspect cycles Fit→Stretched; Back closes controls then exits to details; DB progress saved `user_last_second_seen=136000`, `state_total_seconds=180000`, `user_seen=1`; no app FATAL. Build `:app:spotlessApply :app:assembleTvDebug` → BUILD SUCCESSFUL.
 - Committed code `0cf37295c`; docs updated; TV emulator stopped after verification. Next: **C4 — Browse, Search, Extensions, Sources**.
+
+### 2026-12-24 — session 9 (C4 browse/search/extensions)
+
+- Added `TvBrowseComponents.kt`, `TvBrowseScreen.kt`, `TvBrowseSourceScreen.kt`, `TvExtensionsSection.kt`, `TvGlobalSearchScreen.kt`; wired Browse in `TvShell`, routes in `TvApp` (`GlobalSearchRoute`, `BrowseSourceRoute`), added TV strings.
+- Added TV sub-tabs Sources/Extensions/Repositories + Search action; Sources list; paged BrowseSource grid; global search field with IME; Extensions list + action dialog; Repositories list + add/delete URL dialogs.
+- Fixes during verification: TextField consumes D-pad Right, so mapped field Right → Search button and button Left → field; GlobalSearchViewModel defaults PinnedOnly so call `setSourceFilter(SourceFilter.All)` on TV entry; dialog Back with IME needs two presses (first hides IME).
+- Verified on running `Television_720p` (offline): Browse tabs render/focus; Sources Local source row → BrowseSource screen (`Local source`, Popular/Latest, No results + Retry) → Back returns preserving Sources focus; Search field IME typing, Right to Search button, OK search → No results; Extensions empty state; Repositories empty + Add repository dialog/IME; Back closes dialog after IME hide; no app FATAL. Build `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` → BUILD SUCCESSFUL.
+- Committed code `ae9340f9c`; docs updated (T6 added); TV emulator stopped. Next: **C5 — Secondary screens & pruning phone-only features**.

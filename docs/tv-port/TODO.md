@@ -79,3 +79,19 @@ without having to press OK.
 **Problem:** C3 TV player covers remote play/pause, ±10s seek, subtitle/audio track menus, speed cycle, aspect cycle, next episode, auto-hide controls and Back handling. Not yet exposed on TV: seekbar scrubbing, skip-intro button / AniSkip actions, episode picker inside player, custom buttons, subtitle/audio delay & appearance settings, add external subtitle/audio, sleep timer, playback speed preset picker (currently cycles fixed 0.5–2x presets), cast/quality hoster picker (ONLY best video path currently loaded automatically by `PlayerViewModel.loadHosters`). Decide which are needed; add if practical.
 
 **Acceptance:** At least seekbar scrubbing or a better seek UX and skip-intro action evaluated; anything still missing documented in `STATE.md`.
+
+---
+
+## T6 — TV Browse/Search/Extensions polish
+
+**Status:** open — target: C5/C6/C7
+**Created:** 2026-12-24 (C4 scope trim)
+
+**Problem:** C4 TV Browse covers the main flows but leaves gaps vs phone:
+- Sources: no pin/disable/options menu, no per-source filter sheet, no direct Latest shortcut from source list (switch listing inside source screen), no source migration.
+- Source browse: no toolbar search field, no filter dialog, no duplicate/remove dialog when adding results to library (OK opens details; add-to-library via details not yet exposed), default display is grid only.
+- Global search: defaults to all sources (phone defaults to pinned-only); no source filter toggle, no errors summary; results open details (`AnimeRoute(id, true)`), but result grid behavior with real online sources was not verified (emulator offline).
+- Extensions: no extension search field, no extension details/settings screen, no extension store links/contacts, install/update/error dialogs not exercised due offline emulator; repository add/delete works via TV dialogs.
+- Repositories: create/add uses plain URL text field (system IME); no contact links/copy; refresh/store info not shown.
+
+**Acceptance:** Decide which gaps matter for TV; at minimum verify extension install/update + source browse/search against a network-connected device or local test extension; add extension search/details and source options as time allows. Keep phone untouched.

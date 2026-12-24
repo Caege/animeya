@@ -77,9 +77,10 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C4 — Browse, Search, Extensions, Sources — *next*
+## C4 — Browse, Search, Extensions, Sources — *complete*
 
 **Goal:** Content discovery and extension/source management usable on TV.
+**Result:** TV Browse tab with Sources / Extensions / Repositories tabs + Search action; TV source-browse paged grid (Popular/Latest); TV Global Search with text field + system IME; TV extension actions dialog (Trust/Update/Uninstall) and extension repository add/delete dialogs. Verified UI/navigation on `Television_720p`; network-dependent extension install/update and non-local source results could not be exercised on the offline emulator (documented in `STATE.md`; tracked in T6).
 
 **Tasks**
 - Global search with system/on-screen keyboard; browse popular/latest; source list.
@@ -93,7 +94,7 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C5 — Secondary screens & pruning phone-only features
+## C5 — Secondary screens & pruning phone-only features — *next*
 
 **Goal:** Settings and secondary destinations reachable and sane on TV.
 
