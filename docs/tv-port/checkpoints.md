@@ -4,16 +4,14 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C0 — Baseline & scaffolding — *current*
-
-**Goal:** Establish docs, branch, and a buildable baseline with the AGP pin.
+## C0 — Baseline & scaffolding — *complete*
 
 **Tasks**
 - [x] Create `docs/tv-port/` (README, checkpoints, STATE)
 - [x] Pin `android-gradle = "9.4.1"` in `gradle/libs.versions.toml` (upstream 9.5.3 unsupported by Android Studio 2026.1.4)
-- [ ] Create `tv-port` branch and commit baseline
-- [ ] Confirm Gradle sync and `.\gradlew.bat :app:assembleDebug` pass with the pin
-- [ ] Smoke-launch on `Medium_Phone` AVD to confirm phone baseline intact
+- [x] Create `tv-port` branch and commit baseline (`50f5dc54e`)
+- [x] Confirm Gradle sync and `.\gradlew.bat :app:assembleDebug` pass with the pin (`BUILD SUCCESSFUL in 42s`)
+- [x] Smoke-launch on `Medium_Phone` AVD to confirm phone baseline intact (pid stable, `MainActivity` top resumed, no app crashes)
 
 **Acceptance**
 - Build succeeds with pinned AGP

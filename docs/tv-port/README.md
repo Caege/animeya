@@ -50,15 +50,25 @@ Written so a fresh agent/session can resume at any checkpoint with **zero prior 
 
 ## Verification commands (Windows / PowerShell)
 
+> `JAVA_HOME` is **not** set in a plain shell on this machine. Set it to Studio's bundled JBR before
+> running Gradle: `$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"`.
+
 ```powershell
-# Build (phone/base variant — adjust if flavor added in C1)
+# Build (phone/base variant — adjust if a flavor is added in C1)
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat :app:assembleDebug --console=plain
 
 # Start TV emulator
 & "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Television_720p
 
-# Install (APK path changes if a flavor is added — record actual path in STATE.md)
-adb install -r app\build\outputs\apk\debug\app-debug.apk
+# Debug outputs are ABI-split (debug build has no flavors yet):
+#   app\build\outputs\apk\debug\app-x86_64-debug.apk      <- use on x86_64 emulator
+#   app\build\outputs\apk\debug\app-arm64-v8a-debug.apk   <- use on real device
+#   app-universal-debug.apk, app-armeabi-v7a-debug.apk, app-x86-debug.apk
+adb install -r app\build\outputs\apk\debug\app-x86_64-debug.apk
+adb shell am start -W -n xyz.Quickdev.Animiru.mi.dev/eu.kanade.tachiyomi.ui.main.MainActivity
+adb shell "dumpsys activity activities | grep topResumedActivity"
+adb shell pidof xyz.Quickdev.Animiru.mi.dev
 
 # D-pad / remote key events via adb
 adb shell input keyevent 19   # DPAD_UP
