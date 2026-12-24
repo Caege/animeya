@@ -94,9 +94,10 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C5 — Secondary screens & pruning phone-only features — *next*
+## C5 — Secondary screens & pruning phone-only features — *complete*
 
 **Goal:** Settings and secondary destinations reachable and sane on TV.
+**Result:** TV Updates, History (opens TV player), Airing calendar, Downloads queue, More hub, TV Settings (8 safe toggles), About and phone-only explanation notices implemented under `app/src/tv/.../ui/tv/` with routes `TvSettingsRoute`/`TvNoticeRoute` and pushed `AiringRoute`/`DownloadQueueRoute`/`AboutRoute`; cast proxy service removed from TV manifest; phone-only features (gestures, cast, widgets, storage/backup pickers, onboarding) hidden or explicitly disabled with notices. Tab selection/focus preservation and focus-steal fixes verified on `Television_720p`. See `STATE.md` C5 evidence; remaining gaps tracked as T7 (plus existing T2–T6).
 
 **Tasks**
 - Settings tree: D-pad focus order, remove/adjust touch-only entries (gestures, some appearance/onboarding), readable 10-foot layouts.

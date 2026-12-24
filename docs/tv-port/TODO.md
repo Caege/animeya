@@ -95,3 +95,17 @@ without having to press OK.
 - Repositories: create/add uses plain URL text field (system IME); no contact links/copy; refresh/store info not shown.
 
 **Acceptance:** Decide which gaps matter for TV; at minimum verify extension install/update + source browse/search against a network-connected device or local test extension; add extension search/details and source options as time allows. Keep phone untouched.
+
+---
+
+## T7 — TV-friendly backup/restore & local-source storage pickers
+
+**Status:** open — target: C6/C7
+**Created:** 2026-12-24 (C5 scope trim)
+**Area:** `TvMoreScreen.kt`, `TvInfoScreens.kt`, `TvSettingsScreen.kt`
+
+**Problem:** Backup & restore and local-source storage folder selection are phone-only flows using system document pickers/permissions; on TV both rows show `Phone only` and open an explanation notice (`TvNoticeRoute`). LocalSource can only be configured via the phone app/shared storage today.
+
+**Desired behavior:** Decide whether TV should get a D-pad-friendly local folder/file browser or keep phone-only with the notice; if implemented, wire it to the same backup restore/backup and local storage preferences without touching phone flows.
+
+**Acceptance:** Either a working TV file/folder picker flow verified on `Television_720p`, or the notice path remains documented as an accepted limitation in `STATE.md`.
