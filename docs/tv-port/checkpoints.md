@@ -110,9 +110,10 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C6 — Accounts, trackers & web-dependent flows
+## C6 — Accounts, trackers & web-dependent flows — *complete*
 
 **Goal:** Handle everything depending on WebView/OAuth.
+**Result:** TV Trackers hub (More → Trackers) with live login state and logout confirmation; Kitsu credentials TV dialog with system IME; in-app OAuth WebView (`TvOAuthScreen`) that loads provider auth pages with D-pad spatial navigation, visible focus outline, synthetic-tap TV keyboard opening, and `animiru://<provider>-auth` redirect interception/login handoff for AniList/MAL/Shikimori/Simkl/Bangumi/Hikka; TV-safe `TvTrackLoginActivity` for external-browser redirects; generic `TvWebPageScreen` + BrowseSource `Source page` button for source login/Cloudflare-cookie workaround. Verified real AniList OAuth page load (incl. Cloudflare Turnstile), D-pad focus/IME/typing/link navigation, Kitsu API failure path, logout, redirect handling on `Television_720p`. Flow classifications are recorded in `STATE.md` C6 decisions.
 
 **Tasks**
 - Trackers (AniList, MAL, etc.): TV-friendly sign-in (e.g. device/QR or documented workaround) or documented limitation.

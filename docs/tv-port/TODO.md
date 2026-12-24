@@ -84,8 +84,9 @@ without having to press OK.
 
 ## T6 — TV Browse/Search/Extensions polish
 
-**Status:** open — target: C5/C6/C7
+**Status:** open - target: C5/C6/C7
 **Created:** 2026-12-24 (C4 scope trim)
+**C6 note:** emulator network was reachable in C6 (AniList OAuth page + Kitsu API); tracker OAuth now uses the TV in-app WebView. Extension install/update and online source browse/search still need end-to-end verification.
 
 **Problem:** C4 TV Browse covers the main flows but leaves gaps vs phone:
 - Sources: no pin/disable/options menu, no per-source filter sheet, no direct Latest shortcut from source list (switch listing inside source screen), no source migration.
