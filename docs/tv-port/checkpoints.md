@@ -1,0 +1,135 @@
+# TV Port — Checkpoints
+
+Each checkpoint must leave the app **buildable and installable** on Android TV. Update `STATE.md` at each boundary; if scope changes, change this file in the same commit.
+
+---
+
+## C0 — Baseline & scaffolding — *current*
+
+**Goal:** Establish docs, branch, and a buildable baseline with the AGP pin.
+
+**Tasks**
+- [x] Create `docs/tv-port/` (README, checkpoints, STATE)
+- [x] Pin `android-gradle = "9.4.1"` in `gradle/libs.versions.toml` (upstream 9.5.3 unsupported by Android Studio 2026.1.4)
+- [ ] Create `tv-port` branch and commit baseline
+- [ ] Confirm Gradle sync and `.\gradlew.bat :app:assembleDebug` pass with the pin
+- [ ] Smoke-launch on `Medium_Phone` AVD to confirm phone baseline intact
+
+**Acceptance**
+- Build succeeds with pinned AGP
+- `docs/tv-port/STATE.md` committed and accurate
+
+---
+
+## C1 — TV app shell
+
+**Goal:** A TV-installable app that launches from the leanback launcher and navigates the top-level sections with a D-pad.
+
+**Tasks**
+- Decide approach: `tv` product flavor in `:app` (recommended: ViewModels live in `:app`) vs separate `:app-tv` module. Record decision + rationale in `STATE.md`.
+- Manifest for TV variant: `android.software.leanback` feature, `android.hardware.touchscreen required=false`, `android:banner`, `LEANBACK_LAUNCHER` category on TV entry point, landscape, TV-only `applicationId` suffix if needed for side-by-side install.
+- TV entry activity + TV nav shell (rail/drawer; reference `origin/animiru-tv-main`). Sections as placeholders at first: Home/Library, Browse, Updates, History, More/Settings.
+- Add Compose for TV dependency (or document fallback) and verify it builds/renders.
+- Exclude phone-only bits from TV variant where already trivial (e.g. `:cast`).
+
+**Acceptance**
+- Installs on `Television_720p`, appears in TV launcher, starts without touch.
+- D-pad moves focus between all top-level sections; OK opens them; Back works.
+- Phone build still succeeds and behaves unchanged.
+- Record exact build/install commands and APK path in `STATE.md`.
+
+---
+
+## C2 — Library, Anime details, navigation
+
+**Goal:** Core browsing loop works with a remote.
+
+**Tasks**
+- Library screen for TV: grid/list with focused-card visuals, long-press/OK semantics (open details, multi-select for actions), filtering/sorting at least accessible.
+- Anime details screen: header actions, synopsis, seasons/episodes list, D-pad focus order, back stack.
+- Reuse existing ViewModels/use cases; avoid touching phone screens where possible.
+- Handle Back correctly through nav stack.
+
+**Acceptance**
+- Can navigate Library → details → episode list → back, entirely with D-pad, on `Television_720p`.
+- Focus is always visible; no dead ends; lists scroll with focus.
+- Phone build unaffected.
+
+---
+
+## C3 — Playback on TV
+
+**Goal:** An episode plays from TV UI with remote-friendly controls.
+
+**Tasks**
+- Launch player from episode click/OK; return cleanly to details.
+- Remote key mapping: OK play/pause, left/right seek, up/down/back to controls or track selection, MENU for options.
+- Bypass touch-only gesture handlers and overlays in TV mode; controller auto-hide/show with focus restore.
+- Track/audio/subtitle switching, speed, aspect/resize accessible via D-pad.
+- Next-episode flow and progress/tracking updates still fire.
+
+**Acceptance**
+- Full playback loop on `Television_720p`: details → play → pause/seek → change track → back → progress saved.
+- No touch overlays/gestures active; no focus traps on controller controls.
+- Phone player unchanged.
+
+---
+
+## C4 — Browse, Search, Extensions, Sources
+
+**Goal:** Content discovery and extension/source management usable on TV.
+
+**Tasks**
+- Global search with system/on-screen keyboard; browse popular/latest; source list.
+- Extensions screen: list/install/uninstall/update; repository management.
+- Source browsing (webview-based screens if applicable) — inventory what is actually usable with D-pad/remote.
+- Record any WebView/keyboard blockers rather than hiding them.
+
+**Acceptance**
+- Search and source browsing usable on emulator where technically possible; blockers documented in `STATE.md` with proposed fallback for C6.
+- Extension install/update flow works or has documented TV workaround.
+
+---
+
+## C5 — Secondary screens & pruning phone-only features
+
+**Goal:** Settings and secondary destinations reachable and sane on TV.
+
+**Tasks**
+- Settings tree: D-pad focus order, remove/adjust touch-only entries (gestures, some appearance/onboarding), readable 10-foot layouts.
+- Updates, History, Airing calendar, Downloads queue, Backup/Restore, storage/local source pickers — verify or gracefully disable with explanation.
+- Hide phone-only features in TV variant: cast, widgets, onboarding permissions/storage steps simplified.
+
+**Acceptance**
+- All reachable secondary screens either usable with D-pad or explicitly disabled with a clear TV-appropriate message; list in `STATE.md`.
+- Phone build unchanged.
+
+---
+
+## C6 — Accounts, trackers & web-dependent flows
+
+**Goal:** Handle everything depending on WebView/OAuth.
+
+**Tasks**
+- Trackers (AniList, MAL, etc.): TV-friendly sign-in (e.g. device/QR or documented workaround) or documented limitation.
+- Cloudflare / source auth flows; notifications if kept.
+- Extension repository setup via TV input.
+
+**Acceptance**
+- Each tracker/web flow classified Works / Workaround / Unsupported in `STATE.md`, with behavior verified when possible on emulator.
+
+---
+
+## C7 — Hardening & release readiness
+
+**Goal:** Stable, performant TV build ready to ship.
+
+**Tasks**
+- TV banner/icon, app name, versioning, package id.
+- Performance pass on low-end profile; R8 enabled; ABI policy (arm64-v8a + x86_64 emulator).
+- Onboarding/first-run TV flow.
+- QA checklist: cold start, D-pad-only pass through main flows, sleep/resume, network loss, low RAM.
+- User-facing docs/README for the TV build.
+
+**Acceptance**
+- Release build installs and passes QA checklist on emulator; physical device test results recorded if available.
