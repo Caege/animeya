@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.tv
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,9 +35,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.SelectableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -46,9 +45,17 @@ import eu.kanade.presentation.anime.components.AnimeCover
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import eu.kanade.tachiyomi.ui.library.LibraryViewModel
 import tachiyomi.domain.anime.model.asAnimeCover
+import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import androidx.tv.material3.MaterialTheme as TvMaterialTheme
+
+@Composable
+private fun categoryLabel(category: Category): String = if (category.isSystemCategory) {
+    stringResource(MR.strings.label_default)
+} else {
+    category.name
+}
 
 @Composable
 fun TvLibraryScreen(
@@ -96,7 +103,7 @@ fun TvLibraryScreen(
                 Text(
                     text = stringResource(MR.strings.label_library),
                     style = TvMaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(bottom = 12.dp),
+                    modifier = Modifier.padding(bottom = 20.dp),
                 )
 
                 val categories = state.displayedCategories
@@ -104,7 +111,7 @@ fun TvLibraryScreen(
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(bottom = 16.dp),
+                        contentPadding = PaddingValues(bottom = 20.dp),
                     ) {
                         items(count = categories.size, key = { index -> categories[index].id }) { index ->
                             val category = categories[index]
@@ -112,9 +119,38 @@ fun TvLibraryScreen(
                             Surface(
                                 selected = selected,
                                 onClick = { viewModel.updateActiveCategoryIndex(index) },
+                                shape = SelectableSurfaceDefaults.shape(shape = TvPillShape),
+                                scale = SelectableSurfaceDefaults.scale(
+                                    scale = 1f,
+                                    focusedScale = TvFocus.CARD_SCALE,
+                                    pressedScale = 1f,
+                                    selectedScale = 1f,
+                                    focusedSelectedScale = TvFocus.CARD_SCALE,
+                                    pressedSelectedScale = 1f,
+                                ),
+                                border = SelectableSurfaceDefaults.border(
+                                    border = tvRestingBorder(TvPillShape),
+                                    focusedBorder = tvFocusBorder(TvPillShape),
+                                    selectedBorder = tvRestingBorder(TvPillShape),
+                                    focusedSelectedBorder = tvFocusBorder(TvPillShape),
+                                ),
+                                colors = SelectableSurfaceDefaults.colors(
+                                    containerColor = TvMaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                                    contentColor = TvMaterialTheme.colorScheme.onSurface,
+                                    focusedContainerColor = TvMaterialTheme.colorScheme.surfaceVariant,
+                                    focusedContentColor = TvMaterialTheme.colorScheme.onSurface,
+                                    selectedContainerColor = TvMaterialTheme.colorScheme.primaryContainer,
+                                    selectedContentColor = TvMaterialTheme.colorScheme.onPrimaryContainer,
+                                    focusedSelectedContainerColor = TvMaterialTheme.colorScheme.primaryContainer,
+                                    focusedSelectedContentColor = TvMaterialTheme.colorScheme.onPrimaryContainer,
+                                ),
+                                glow = SelectableSurfaceDefaults.glow(
+                                    focusedGlow = tvFocusGlow(),
+                                    focusedSelectedGlow = tvFocusGlow(),
+                                ),
                             ) {
                                 Text(
-                                    text = category.name,
+                                    text = categoryLabel(category),
                                     style = TvMaterialTheme.typography.labelLarge,
                                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
                                 )
@@ -123,10 +159,10 @@ fun TvLibraryScreen(
                     }
                 } else if (activeCategory != null && !activeCategory.isSystemCategory) {
                     Text(
-                        text = activeCategory.name,
+                        text = categoryLabel(activeCategory),
                         style = TvMaterialTheme.typography.titleMedium,
                         color = TvMaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 16.dp),
+                        modifier = Modifier.padding(bottom = 20.dp),
                     )
                 }
 
@@ -139,7 +175,8 @@ fun TvLibraryScreen(
                     )
 
                     else -> BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                        val gridHorizontalSpacing = 18.dp
+                        val gridHorizontalSpacing = 20.dp
+                        val gridVerticalSpacing = 20.dp
                         val gridMinCellWidth = 190.dp
                         val columnCount = (
                             (maxWidth + gridHorizontalSpacing) /
@@ -150,9 +187,9 @@ fun TvLibraryScreen(
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(columnCount),
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 24.dp),
+                            contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp),
                             horizontalArrangement = Arrangement.spacedBy(gridHorizontalSpacing),
-                            verticalArrangement = Arrangement.spacedBy(gridHorizontalSpacing),
+                            verticalArrangement = Arrangement.spacedBy(gridVerticalSpacing),
                         ) {
                             itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
                                 val modifier = Modifier
@@ -201,7 +238,7 @@ private fun TvLibraryCard(
     modifier: Modifier = Modifier,
 ) {
     val anime = item.libraryAnime.anime
-    val shape = RoundedCornerShape(10.dp)
+    val shape = TvCardShape
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -212,18 +249,18 @@ private fun TvLibraryCard(
             focusedContainerColor = TvMaterialTheme.colorScheme.surfaceVariant,
             focusedContentColor = TvMaterialTheme.colorScheme.onSurface,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        scale = ClickableSurfaceDefaults.scale(
+            scale = 1f,
+            focusedScale = TvFocus.CARD_SCALE,
+            pressedScale = 1f,
+        ),
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                border = BorderStroke(2.dp, TvMaterialTheme.colorScheme.borderVariant),
-                inset = 0.dp,
-                shape = shape,
-            ),
-            focusedBorder = Border(
-                border = BorderStroke(3.dp, TvMaterialTheme.colorScheme.primary),
-                inset = 0.dp,
-                shape = shape,
-            ),
+            border = tvRestingBorder(shape),
+            focusedBorder = tvFocusBorder(shape),
+            pressedBorder = tvFocusBorder(shape),
+        ),
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = tvFocusGlow(),
         ),
     ) {
         Column(
@@ -276,6 +313,22 @@ internal fun TvMessageSurface(
                 },
             )
             .focusRequester(focusRequester),
+        shape = SelectableSurfaceDefaults.shape(shape = TvMessageShape),
+        scale = SelectableSurfaceDefaults.scale(
+            scale = 1f,
+            focusedScale = 1f,
+            pressedScale = 1f,
+            selectedScale = 1f,
+            focusedSelectedScale = 1f,
+            pressedSelectedScale = 1f,
+        ),
+        border = SelectableSurfaceDefaults.border(
+            border = tvRestingBorder(TvMessageShape),
+            focusedBorder = tvFocusBorder(TvMessageShape),
+        ),
+        glow = SelectableSurfaceDefaults.glow(
+            focusedGlow = tvFocusGlow(),
+        ),
     ) {
         Box(
             modifier = Modifier

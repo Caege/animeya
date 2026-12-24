@@ -140,7 +140,7 @@ private fun TvAnimeDetailsContent(
             text = composeStringResource(if (isSeasons) R.string.tv_seasons else R.string.tv_episodes),
             style = TvMaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(bottom = 8.dp),
+            modifier = Modifier.padding(bottom = 14.dp),
         )
         if (!hasItems) {
             TvMessageSurface(
@@ -157,8 +157,8 @@ private fun TvAnimeDetailsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                contentPadding = PaddingValues(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (isSeasons) {
                     itemsIndexed(seasons, key = { _, item -> item.seasonAnime.anime.id }) { index, item ->
@@ -304,7 +304,7 @@ private fun TvListItemRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = TvRowShape
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -317,26 +317,22 @@ private fun TvListItemRow(
         ),
         scale = ClickableSurfaceDefaults.scale(
             scale = 1f,
-            focusedScale = 1f,
+            focusedScale = TvFocus.ROW_SCALE,
             pressedScale = 1f,
         ),
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                border = BorderStroke(1.dp, TvMaterialTheme.colorScheme.borderVariant),
-                inset = 0.dp,
-                shape = shape,
-            ),
-            focusedBorder = Border(
-                border = BorderStroke(3.dp, TvMaterialTheme.colorScheme.primary),
-                inset = 0.dp,
-                shape = shape,
-            ),
+            border = tvRestingBorder(shape),
+            focusedBorder = tvFocusBorder(shape),
+            pressedBorder = tvFocusBorder(shape),
+        ),
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = tvFocusGlow(),
         ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leading != null) {

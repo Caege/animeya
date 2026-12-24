@@ -33,8 +33,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Border
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
+import androidx.tv.material3.SelectableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import eu.kanade.presentation.theme.TachiyomiTheme
@@ -70,7 +72,7 @@ fun TvShell(onOpenAnime: (Long) -> Unit) {
                 color = TvMaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             tabs.forEachIndexed { index, tab ->
                 val options = tab.options(index == selectedIndex)
                 TvNavRailItem(
@@ -137,10 +139,30 @@ private fun TvNavRailItem(
     onFocused: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val shape = TvCardShape
     Surface(
         selected = selected,
         onClick = onClick,
         modifier = modifier.onFocusChanged { if (it.isFocused) onFocused() },
+        shape = SelectableSurfaceDefaults.shape(shape = shape),
+        scale = SelectableSurfaceDefaults.scale(
+            scale = 1f,
+            focusedScale = TvFocus.ROW_SCALE,
+            pressedScale = 1f,
+            selectedScale = 1f,
+            focusedSelectedScale = TvFocus.ROW_SCALE,
+            pressedSelectedScale = 1f,
+        ),
+        border = SelectableSurfaceDefaults.border(
+            border = Border.None,
+            focusedBorder = tvFocusBorder(shape),
+            selectedBorder = Border.None,
+            focusedSelectedBorder = tvFocusBorder(shape),
+        ),
+        glow = SelectableSurfaceDefaults.glow(
+            focusedGlow = tvFocusGlow(),
+            focusedSelectedGlow = tvFocusGlow(),
+        ),
     ) {
         Row(
             modifier = Modifier
@@ -180,6 +202,7 @@ private fun TvSectionPlaceholder(
             runCatching { focusRequester.requestFocus() }
         }
     }
+    val shape = TvCardShape
     Surface(
         selected = false,
         onClick = { },
@@ -193,6 +216,22 @@ private fun TvSectionPlaceholder(
                     false
                 }
             },
+        shape = SelectableSurfaceDefaults.shape(shape = shape),
+        scale = SelectableSurfaceDefaults.scale(
+            scale = 1f,
+            focusedScale = 1f,
+            pressedScale = 1f,
+            selectedScale = 1f,
+            focusedSelectedScale = 1f,
+            pressedSelectedScale = 1f,
+        ),
+        border = SelectableSurfaceDefaults.border(
+            border = tvRestingBorder(shape),
+            focusedBorder = tvFocusBorder(shape),
+        ),
+        glow = SelectableSurfaceDefaults.glow(
+            focusedGlow = tvFocusGlow(),
+        ),
     ) {
         Column(
             modifier = Modifier
