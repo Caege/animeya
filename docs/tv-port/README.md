@@ -8,6 +8,7 @@ Written so a fresh agent/session can resume at any checkpoint with **zero prior 
 1. `STATE.md` — current checkpoint, what is done, next kickoff prompt, open questions.
 2. `checkpoints.md` — scope and acceptance criteria for each checkpoint.
 3. This file — strategy, constraints, workflow.
+4. `BUILD_COMMANDS.md` — copy-paste build/install/emulator/D-pad command cheat sheet.
 
 ## Project facts
 
