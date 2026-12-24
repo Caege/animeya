@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_app_name">Animiru</string>
+    <string name="tv_section_placeholder">The %1$s section is coming in a later TV port checkpoint.</string>
+</resources>

@@ -109,6 +109,19 @@ android {
         getByName("benchmark").res.directories.add("src/debug/res")
     }
 
+    // TV port: phone and Android TV are separate variants sharing :app code and dependencies.
+    flavorDimensions += "device"
+    productFlavors {
+        create("mobile") {
+            dimension = "device"
+            isDefault = true
+        }
+        create("tv") {
+            dimension = "device"
+            applicationIdSuffix = ".tv"
+        }
+    }
+
     splits {
         abi {
             isEnable = true
@@ -235,6 +248,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.animationGraphics)
+    implementation(libs.androidx.tv.material)
     debugImplementation(libs.androidx.compose.uiTooling)
     implementation(libs.androidx.compose.uiToolingPreview)
     implementation(libs.androidx.compose.uiUtil)
