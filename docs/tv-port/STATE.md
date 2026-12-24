@@ -7,8 +7,8 @@
 - **Updated:** 2026-12-24
 - **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`; pushed to `origin/tv-port`, fork default branch)
 - **Remotes:** `origin` = fork <https://github.com/Caege/animeya.git> (renamed from `Caege/Animiru`; still forked from `animiruorg/Animiru`); `upstream` = <https://github.com/animiruorg/Animiru.git>. `animiru-new-main` mirrors upstream and tracks `upstream/animiru-new-main`; push TV work to `origin tv-port`. `Caege/animeruTv` is an old standalone non-fork copy — ignore.
-- **HEAD:** `02ce29099` - `tv: C7 first-run welcome flow, TV launcher name and release readiness tweaks` (plus this C7 doc update)
-- **Current checkpoint:** **C7 complete** - all planned checkpoints (C0-C7) done; backlog T2-T7 and release/distribution follow-ups in `TODO.md`
+- **HEAD:** `d211f0c92` - `tv: fix Add repository dialog D-pad focus trapping between Add/Cancel and URL field` (plus this bugfix doc note)
+- **Current checkpoint:** **C7 complete** + post-C7 bugfix (Add repository dialog focus) - all planned checkpoints (C0-C7) done; backlog T2-T7 and release/distribution follow-ups in `TODO.md`
 - **Next checkpoint:** none planned - optional follow-ups / physical device QA / release distribution
 
 ## Checkpoint log
@@ -280,3 +280,10 @@ Follow the agent workflow in README.md and update STATE.md before ending the ses
   - Low RAM: booted AVD with `-memory 1024` (MemTotal 989600kB); release PSS 70MB→65MB with OAuth loaded; AniList page + TV keyboard verified; debug local MKV playback at 0:36/3:00 verified; no FATAL/ANR/OOM; background `am send-trim-memory COMPLETE` (48.9→47.7MB PSS) and `am kill` + launcher relaunch restored task/History tab.
   - Phone regression: `app-mobile-x86-debug.apk` launched on emulator (`MainActivity` top resumed, Cold 3.1s, pid 5597, no FATAL); `:app:assembleMobileDebug` passes.
 - Emulator stopped after verification (no physical Android TV device available). Committed code `02ce29099`; this docs update committed separately; all planned checkpoints C0–C7 complete, remaining optional backlog T2–T7 and release distribution/physical QA noted in `STATE.md`/`TODO.md`.
+
+### 2026-12-24 — session 13 (post-C7 bugfix: Add repository dialog focus)
+
+- User reported from screenshot: in Browse → Repositories → Add repository, pressing OK on Cancel could not move focus back to Add (repository URL had been typed). Root cause: `TvStoreDialog` had an overlay `Box.onPreviewKeyEvent` consuming **all** Left/Right key events inside the dialog, so focus could never move horizontally between Add/Cancel (and URL-field cursor keys were blocked too).
+- Fix: removed the blanket Left/Right preview blocker in `TvStoreDialog` and added explicit arrow-key handlers on the controls (`Modifier.tvDialogButtonKeys` / `Modifier.tvDialogFieldKeys`): from URL field Down → Add/primary button, Up stays in dialog; Add/Delete button Right ↔ Cancel Left, Left/Right at edges stay contained, Up from buttons returns to URL field in Create dialog; Confirm/Delete dialogs also navigate primary ↔ Cancel and contain Up/Down. Back/IME behavior unchanged.
+- Verified on `Television_720p` debug (`xyz.Quickdev.Animiru.mi.tv.dev`): opened Add repository, typed `https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json` via TV keyboard, Back hid IME, Down focused Add, Right focused Cancel, Left focused Add, Up focused URL field (IME reopened), Back hid IME, Down focused Add; OK created the repository successfully — dialog closed, Repositories list shows `Yūzōnō` (`https://github.com/yuzono/anime-repo/raw/repo/index.pb`), Extensions refresh triggered; opened Delete confirmation for that repo and verified Delete ↔ Cancel Left/Right and Cancel closed the dialog without deleting; no app FATAL.
+- Build evidence: `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` → **BUILD SUCCESSFUL in 37s**. Committed code `d211f0c92`; this docs note committed separately; emulator left running with fixed debug build and newly added repository in test data.
