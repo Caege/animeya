@@ -7,8 +7,8 @@
 - **Updated:** 2026-12-24
 - **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`; pushed to `origin/tv-port`, fork default branch)
 - **Remotes:** `origin` = fork <https://github.com/Caege/animeya.git> (renamed from `Caege/Animiru`; still forked from `animiruorg/Animiru`); `upstream` = <https://github.com/animiruorg/Animiru.git>. `animiru-new-main` mirrors upstream and tracks `upstream/animiru-new-main`; push TV work to `origin tv-port`. `Caege/animeruTv` is an old standalone non-fork copy — ignore.
-- **HEAD:** `86f002c5d` - `tv: initialize mpv config/assets on TV so HTTPS video streams verify TLS (fix Anikoto loading failed)` (plus this bugfix doc note)
-- **Current checkpoint:** **C7 complete** + post-C7 bugfixes (Add repository dialog focus; Anikoto HTTPS playback TLS) - all planned checkpoints (C0-C7) done; backlog T2-T7 and release/distribution follow-ups in `TODO.md`
+- **HEAD:** `8bf9c0500` - `tv: open source browser on Popular listing instead of unfiltered search` (plus this bugfix doc note)
+- **Current checkpoint:** **C7 complete** + post-C7 bugfixes (Add repository dialog focus; Anikoto HTTPS playback TLS; source browser initial Popular listing) - all planned checkpoints (C0-C7) done; backlog T2-T7 and release/distribution follow-ups in `TODO.md`
 - **Next checkpoint:** none planned - optional follow-ups / physical device QA / release distribution
 
 ## Checkpoint log
@@ -295,3 +295,11 @@ Follow the agent workflow in README.md and update STATE.md before ending the ses
 - **Fix:** exposed `val mpvConfig: MpvConfig` on `AppGraph`; `TvMainActivity.onResume()` now calls `graph.mpvConfig.copyFiles()` (mirroring phone) and `TvPlayerActivity.onCreate()` also calls `graph.mpvConfig.copyFiles()` before player init so direct/first playback has assets available. No phone behavior change.
 - **Verified** on `Television_720p` debug: after install, `files/mpv` contains `cacert.pem` (200,116 bytes), `fonts.conf`, `fonts/`, `scripts/`, `script-opts/`, `shaders/`; Global Search `Solo Leveling` → opened `Solo Leveling Season 2: Arise from the Shadow` (Anikoto) → Episode 13 OK → `TvPlayerActivity` top resumed and video playing at `0:01 / 23:42` with controls (screenshot); logcat has no TLS/SSL/loading-failed errors (only non-fatal `autoconvert` yuv format filter disabled warning); Back returned to details; no FATAL.
 - Build gate: `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` → **BUILD SUCCESSFUL in 38s**. Committed code `86f002c5d`; this docs note committed separately. Debug APK installed on running emulator; rebuild release APK for distribution (`:app:assembleTvRelease`).
+
+### 2026-12-24 — session 15 (post-C7 bugfix: source browser opened on unfiltered search instead of Popular)
+
+- User reported Anikoto source opened with Popular visually focused/highlighted but showing non-popular cards; clicking Popular loaded the real most-viewed list (Solo Leveling Season 2, One Piece, etc.).
+- **Root cause:** TV pushed `BrowseSourceRoute(sourceId, listingQuery = null)`. `BrowseSourceViewModel` constructs `Listing.valueOf(null)` → `Listing.Search(query = null, filters = AnimeFilterList())` (unfiltered source search/default listing), while `TvBrowseSourceScreen` auto-focuses the Popular button (focus styling looked like selection) and `selected` was false. Phone `BrowseTab` passes `listing.query` (starts at Popular). So initial TV cards came from `getSearchAnime("", empty filters)` instead of `getPopularAnime` (`/most-viewed`).
+- **Fix:** TV now pushes `BrowseSourceRoute(sourceId, listingQuery = GetRemoteAnime.QUERY_POPULAR)` in `TvApp`; `TvBrowseSourceScreen` also defaults null `listingQuery` to `QUERY_POPULAR` when creating `BrowseSourceViewModel`. Phone code unchanged.
+- **Verified** on `Television_720p` debug: opening Anikoto now immediately loads the real Popular list (`Solo Leveling Season 2: Arise from the Shadow`, `One Piece`, `That Time I Got Reincarnated as a Slime Season 4`, `Black Clover Season 2` — matching `https://anikoto.cz/most-viewed`); Right+OK on Latest loads a distinct latest list; Left+OK on Popular returns to popular list; no app FATAL.
+- Build gate: `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` → **BUILD SUCCESSFUL in 34s**. Committed code `8bf9c0500`; debug APK installed on running emulator (left on Anikoto Popular list); rebuild release APK for distribution (`:app:assembleTvRelease`).
