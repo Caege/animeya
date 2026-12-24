@@ -19,9 +19,10 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C1 — TV app shell
+## C1 — TV app shell — *complete*
 
 **Goal:** A TV-installable app that launches from the leanback launcher and navigates the top-level sections with a D-pad.
+**Result:** Implemented as the `tv` product flavor in `:app` (see `README.md` → "Current implementation (after C1)" and `STATE.md` for evidence).
 
 **Tasks**
 - Decide approach: `tv` product flavor in `:app` (recommended: ViewModels live in `:app`) vs separate `:app-tv` module. Record decision + rationale in `STATE.md`.
@@ -38,7 +39,7 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C2 — Library, Anime details, navigation
+## C2 — Library, Anime details, navigation — *next*
 
 **Goal:** Core browsing loop works with a remote.
 
