@@ -9,7 +9,10 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
-    <application android:banner="@drawable/tv_banner">
+    <application
+        android:banner="@drawable/tv_banner"
+        android:label="@string/tv_launcher_name"
+        tools:replace="android:label">
 
         <!-- Cast is phone-only (no cast UI in the TV shell/player); drop its proxy service from the TV APK. -->
         <service

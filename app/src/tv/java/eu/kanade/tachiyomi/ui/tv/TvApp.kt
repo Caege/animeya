@@ -7,10 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -19,6 +21,7 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.darkColorScheme
 import androidx.tv.material3.lightColorScheme
 import eu.kanade.presentation.theme.TachiyomiTheme
+import mihon.app.di.appGraph
 import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.AiringRoute
 import mihon.core.navigation.AnimeRoute
@@ -49,7 +52,21 @@ fun TvApp() {
                     contentColor = TvMaterialTheme.colorScheme.onBackground,
                 ),
             ) {
-                TvNavHost()
+                val context = LocalContext.current
+                val basePreferences = remember(context) { context.appGraph.basePreferences }
+                var onboardingDone by rememberSaveable {
+                    mutableStateOf(basePreferences.shownOnboardingFlow.get())
+                }
+                if (onboardingDone) {
+                    TvNavHost()
+                } else {
+                    TvWelcomeScreen(
+                        onFinish = {
+                            basePreferences.shownOnboardingFlow.set(true)
+                            onboardingDone = true
+                        },
+                    )
+                }
             }
         }
     }

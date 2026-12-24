@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tv_app_name">Animiru</string>
+    <string name="tv_launcher_name">Animiru TV</string>
     <string name="tv_section_placeholder">The %1$s section is coming in a later TV port checkpoint.</string>
     <string name="tv_episode_number">Episode %1$s</string>
     <string name="tv_episodes">Episodes</string>
@@ -119,4 +120,13 @@
     <string name="tv_settings_on">On</string>
     <string name="tv_settings_off">Off</string>
     <string name="tv_settings_notice">Phone-only settings (touch gestures, connections/Discord, backups) are not adapted for TV yet.</string>
+    <string name="tv_onboarding_step">Step %1$d of %2$d</string>
+    <string name="tv_onboarding_welcome_title">Welcome to Animiru TV</string>
+    <string name="tv_onboarding_welcome_body">Use your TV remote to get around: D-pad moves focus, OK selects, and Back returns. Media play/pause buttons control playback.</string>
+    <string name="tv_onboarding_content_title">Find and watch anime</string>
+    <string name="tv_onboarding_content_body">Your anime live in Library. Browse manages sources, extensions and repositories, and Search finds anime across sources. More → Trackers signs in to AniList, MyAnimeList, Kitsu and more.</string>
+    <string name="tv_onboarding_ready_title">You\'re all set</string>
+    <string name="tv_onboarding_ready_body">While watching: OK play/pause, Left/Right skip 10 seconds, Down for tracks, Up for controls. Phone-only features such as backups, local storage pickers, notifications and Discord are not available on TV yet.</string>
+    <string name="tv_onboarding_next">Next</string>
+    <string name="tv_onboarding_get_started">Get started</string>
 </resources>
