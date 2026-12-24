@@ -44,6 +44,7 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 **Goal:** Core browsing loop works with a remote.
 
 **Tasks**
+- **TODO T1 (must include):** focusing/selecting items on the TV nav rail must switch the displayed section immediately on focus move (no OK click required). See `TODO.md`.
 - Library screen for TV: grid/list with focused-card visuals, long-press/OK semantics (open details, multi-select for actions), filtering/sorting at least accessible.
 - Anime details screen: header actions, synopsis, seasons/episodes list, D-pad focus order, back stack.
 - Reuse existing ViewModels/use cases; avoid touching phone screens where possible.

@@ -9,6 +9,7 @@ Written so a fresh agent/session can resume at any checkpoint with **zero prior 
 2. `checkpoints.md` — scope and acceptance criteria for each checkpoint.
 3. This file — strategy, constraints, workflow.
 4. `BUILD_COMMANDS.md` — copy-paste build/install/emulator/D-pad command cheat sheet.
+5. `TODO.md` — tracked follow-ups/backlog items (e.g. T1).
 
 ## Project facts
 

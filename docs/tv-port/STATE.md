@@ -30,6 +30,14 @@
 - **TV identity:** package `xyz.Quickdev.Animiru.mi.tv.dev` (debug) / `xyz.Quickdev.Animiru.mi.tv` (release); entry `eu.kanade.tachiyomi.ui.tv.TvMainActivity`; landscape; `leanback` required, `touchscreen` not required; banner `app/src/tv/res/drawable-xhdpi/tv_banner.png` (320×180, simple generated placeholder).
 - **Focus model so far:** rail items are tv-material `Surface(selected, onClick)`; initial focus on selected rail item; Up/Down moves between rail items; OK selects section and moves focus to content placeholder; Right enters content; Left returns focus to the selected rail item; Back at root finishes to TV launcher (no nav back stack yet).
 
+## TODO / backlog
+
+See `TODO.md` for details/acceptance.
+
+| ID | Status | Item | Target |
+|---|---|---|---|
+| T1 | open | Rail focus should immediately update the displayed section (no OK needed) | C2 |
+
 ## Open decisions / questions
 
 - **C2 — nav stack:** how TV screens integrate with the existing `core:navigation` Navigation3 graph (`AppNavGraph`, `Navigator`) vs a separate TV nav state; phone `HomeScreen` uses `HomeRoute` + `TopLevelRoute` tab navigator. Aim to reuse `Navigator`/routes for details/player without disturbing phone.
@@ -51,8 +59,9 @@
 ```
 You are continuing the Animiru → Android TV port in C:\Users\mrcap\StudioProjects\AnimiruTV.
 Read docs/tv-port/README.md, docs/tv-port/STATE.md, and docs/tv-port/checkpoints.md first.
-C1 is complete. Start C2 — Library, Anime details, navigation. Follow the agent workflow in
-README.md and update STATE.md before ending the session.
+C1 is complete. Start C2 — Library, Anime details, navigation. Also implement TODO T1
+(rail focus immediately switches displayed section; see docs/tv-port/TODO.md). Follow the
+agent workflow in README.md and update STATE.md before ending the session.
 ```
 
 ## Handoff log (append-only)
