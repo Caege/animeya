@@ -56,18 +56,17 @@ fun TvBrowseScreen(
     onOpenSearch: () -> Unit,
     onNavigateLeft: () -> Unit,
     focusRequest: Int,
+    onFocusRequestHandled: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var currentTab by rememberSaveable { mutableStateOf(TvBrowseTab.Sources) }
     val tabs = remember { TvBrowseTab.entries }
     val tabFocusRequesters = remember { List(tabs.size) { FocusRequester() } }
 
-    LaunchedEffect(Unit) {
-        runCatching { tabFocusRequesters[currentTab.ordinal].requestFocus() }
-    }
     LaunchedEffect(focusRequest) {
         if (focusRequest > 0) {
             runCatching { tabFocusRequesters[currentTab.ordinal].requestFocus() }
+            onFocusRequestHandled()
         }
     }
 

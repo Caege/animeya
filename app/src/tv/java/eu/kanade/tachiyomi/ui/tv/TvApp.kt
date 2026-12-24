@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -15,8 +19,11 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.darkColorScheme
 import androidx.tv.material3.lightColorScheme
 import eu.kanade.presentation.theme.TachiyomiTheme
+import mihon.core.navigation.AboutRoute
+import mihon.core.navigation.AiringRoute
 import mihon.core.navigation.AnimeRoute
 import mihon.core.navigation.BrowseSourceRoute
+import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.HomeRoute
 import mihon.core.navigation.LocalNavigator
@@ -51,6 +58,8 @@ fun TvApp() {
 @Composable
 private fun TvNavHost() {
     val navigator = rememberNavigator(HomeRoute)
+    // Hoisted out of the HomeRoute entry so pushed routes (Airing, Downloads, ...) never reset the selected rail tab.
+    var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
         NavigatorDisplay(
@@ -62,11 +71,40 @@ private fun TvNavHost() {
             entryProvider = entryProvider {
                 entry<HomeRoute> {
                     TvShell(
+                        selectedIndex = selectedIndex,
+                        onSelectedIndexChange = { selectedIndex = it },
                         onOpenAnime = { animeId -> navigator.push(AnimeRoute(animeId)) },
                         onOpenBrowseSource = { sourceId ->
                             navigator.push(BrowseSourceRoute(sourceId = sourceId, listingQuery = null))
                         },
                         onOpenSearch = { navigator.push(GlobalSearchRoute()) },
+                        onOpenAiring = { navigator.push(AiringRoute) },
+                        onOpenDownloads = { navigator.push(DownloadQueueRoute) },
+                        onOpenSettings = { navigator.push(TvSettingsRoute) },
+                        onOpenAbout = { navigator.push(AboutRoute) },
+                        onOpenNotice = { title, message -> navigator.push(TvNoticeRoute(title, message)) },
+                    )
+                }
+                entry<AiringRoute> {
+                    TvAiringScreen(
+                        onOpenAnime = { animeId -> navigator.push(AnimeRoute(animeId)) },
+                        onSearch = { query -> navigator.push(GlobalSearchRoute(searchQuery = query)) },
+                    )
+                }
+                entry<DownloadQueueRoute> {
+                    TvDownloadQueueScreen()
+                }
+                entry<TvSettingsRoute> {
+                    TvSettingsScreen()
+                }
+                entry<AboutRoute> {
+                    TvAboutScreen(onBack = navigator::pop)
+                }
+                entry<TvNoticeRoute> { route ->
+                    TvNoticeScreen(
+                        title = route.title,
+                        message = route.message,
+                        onBack = navigator::pop,
                     )
                 }
                 entry<AnimeRoute> { route ->

@@ -62,6 +62,7 @@ fun TvLibraryScreen(
     onOpenAnime: (Long) -> Unit,
     onNavigateLeft: () -> Unit,
     focusRequest: Int,
+    onFocusRequestHandled: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel = metroViewModel<LibraryViewModel>()
@@ -75,7 +76,10 @@ fun TvLibraryScreen(
     val contentInset = 16.dp
 
     LaunchedEffect(focusRequest) {
-        if (focusRequest > 0) pendingFocus = true
+        if (focusRequest > 0) {
+            pendingFocus = true
+            onFocusRequestHandled()
+        }
     }
     LaunchedEffect(pendingFocus, state.isLoading, items) {
         if (pendingFocus && !state.isLoading) {

@@ -11,6 +11,11 @@
 
     <application android:banner="@drawable/tv_banner">
 
+        <!-- Cast is phone-only (no cast UI in the TV shell/player); drop its proxy service from the TV APK. -->
+        <service
+            android:name="animiru.feature.cast.CastProxyServerService"
+            tools:node="remove" />
+
         <activity
             android:name=".ui.tv.TvPlayerActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"

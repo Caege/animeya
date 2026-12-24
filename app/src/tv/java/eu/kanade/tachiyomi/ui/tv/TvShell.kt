@@ -17,13 +17,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -49,13 +47,20 @@ private val TvNavRailWidth = 240.dp
 
 @Composable
 fun TvShell(
+    selectedIndex: Int,
+    onSelectedIndexChange: (Int) -> Unit,
     onOpenAnime: (Long) -> Unit,
     onOpenBrowseSource: (Long) -> Unit,
     onOpenSearch: () -> Unit,
+    onOpenAiring: () -> Unit,
+    onOpenDownloads: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenAbout: () -> Unit,
+    onOpenNotice: (title: String, message: String) -> Unit,
 ) {
     val tabs = TABS
-    var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
     var contentFocusRequest by remember { mutableIntStateOf(0) }
+    val onContentFocusRequestHandled = { contentFocusRequest = 0 }
     val railFocusRequesters = remember { List(tabs.size) { FocusRequester() } }
 
     LaunchedEffect(Unit) {
@@ -87,21 +92,37 @@ fun TvShell(
                         .fillMaxWidth()
                         .focusRequester(railFocusRequesters[index])
                         .onPreviewKeyEvent { event ->
-                            if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) {
-                                contentFocusRequest++
-                                true
-                            } else {
+                            if (event.type != KeyEventType.KeyDown) {
                                 false
+                            } else {
+                                when (event.key) {
+                                    Key.DirectionUp -> {
+                                        val target = (index - 1).coerceAtLeast(0)
+                                        if (target != index) {
+                                            onSelectedIndexChange(target)
+                                            runCatching { railFocusRequesters[target].requestFocus() }
+                                        }
+                                        true
+                                    }
+                                    Key.DirectionDown -> {
+                                        val target = (index + 1).coerceAtMost(tabs.lastIndex)
+                                        if (target != index) {
+                                            onSelectedIndexChange(target)
+                                            runCatching { railFocusRequesters[target].requestFocus() }
+                                        }
+                                        true
+                                    }
+                                    Key.DirectionRight -> {
+                                        contentFocusRequest++
+                                        true
+                                    }
+                                    else -> false
+                                }
                             }
                         },
                     onClick = {
-                        selectedIndex = index
+                        onSelectedIndexChange(index)
                         contentFocusRequest++
-                    },
-                    onFocused = {
-                        if (selectedIndex != index) {
-                            selectedIndex = index
-                        }
                     },
                 )
             }
@@ -119,6 +140,7 @@ fun TvShell(
                     onOpenAnime = onOpenAnime,
                     onNavigateLeft = { railFocusRequesters.getOrNull(selectedIndex)?.requestFocus() },
                     focusRequest = contentFocusRequest,
+                    onFocusRequestHandled = onContentFocusRequestHandled,
                     modifier = Modifier.fillMaxSize(),
                 )
 
@@ -127,13 +149,35 @@ fun TvShell(
                     onOpenSearch = onOpenSearch,
                     onNavigateLeft = { railFocusRequesters.getOrNull(selectedIndex)?.requestFocus() },
                     focusRequest = contentFocusRequest,
+                    onFocusRequestHandled = onContentFocusRequestHandled,
                     modifier = Modifier.fillMaxSize(),
                 )
 
-                else -> TvSectionPlaceholder(
-                    tab = tab,
-                    focusRequest = contentFocusRequest,
+                is TopLevelRoute.Updates -> TvUpdatesScreen(
+                    onOpenAnime = onOpenAnime,
+                    onOpenAiring = onOpenAiring,
                     onNavigateLeft = { railFocusRequesters.getOrNull(selectedIndex)?.requestFocus() },
+                    focusRequest = contentFocusRequest,
+                    onFocusRequestHandled = onContentFocusRequestHandled,
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                is TopLevelRoute.History -> TvHistoryScreen(
+                    onNavigateLeft = { railFocusRequesters.getOrNull(selectedIndex)?.requestFocus() },
+                    focusRequest = contentFocusRequest,
+                    onFocusRequestHandled = onContentFocusRequestHandled,
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                is TopLevelRoute.More -> TvMoreScreen(
+                    onOpenSettings = onOpenSettings,
+                    onOpenDownloads = onOpenDownloads,
+                    onOpenAiring = onOpenAiring,
+                    onOpenAbout = onOpenAbout,
+                    onOpenNotice = onOpenNotice,
+                    onNavigateLeft = { railFocusRequesters.getOrNull(selectedIndex)?.requestFocus() },
+                    focusRequest = contentFocusRequest,
+                    onFocusRequestHandled = onContentFocusRequestHandled,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -148,14 +192,13 @@ private fun TvNavRailItem(
     title: String,
     icon: Painter,
     onClick: () -> Unit,
-    onFocused: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = TvCardShape
     Surface(
         selected = selected,
         onClick = onClick,
-        modifier = modifier.onFocusChanged { if (it.isFocused) onFocused() },
+        modifier = modifier,
         shape = SelectableSurfaceDefaults.shape(shape = shape),
         scale = SelectableSurfaceDefaults.scale(
             scale = 1f,
@@ -194,73 +237,6 @@ private fun TvNavRailItem(
                 style = TvMaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun TvSectionPlaceholder(
-    tab: TopLevelRoute,
-    focusRequest: Int,
-    onNavigateLeft: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val options = tab.options(isSelected = true)
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(focusRequest) {
-        if (focusRequest > 0) {
-            runCatching { focusRequester.requestFocus() }
-        }
-    }
-    val shape = TvCardShape
-    Surface(
-        selected = false,
-        onClick = { },
-        modifier = modifier
-            .focusRequester(focusRequester)
-            .onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) {
-                    onNavigateLeft()
-                    true
-                } else {
-                    false
-                }
-            },
-        shape = SelectableSurfaceDefaults.shape(shape = shape),
-        scale = SelectableSurfaceDefaults.scale(
-            scale = 1f,
-            focusedScale = 1f,
-            pressedScale = 1f,
-            selectedScale = 1f,
-            focusedSelectedScale = 1f,
-            pressedSelectedScale = 1f,
-        ),
-        border = SelectableSurfaceDefaults.border(
-            border = tvRestingBorder(shape),
-            focusedBorder = tvFocusBorder(shape),
-        ),
-        glow = SelectableSurfaceDefaults.glow(
-            focusedGlow = tvFocusGlow(),
-        ),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(40.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = options.title,
-                style = TvMaterialTheme.typography.displaySmall,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.tv_section_placeholder, options.title),
-                style = TvMaterialTheme.typography.bodyLarge,
-                color = TvMaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
