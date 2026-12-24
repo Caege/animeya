@@ -110,3 +110,11 @@ without having to press OK.
 **Desired behavior:** Decide whether TV should get a D-pad-friendly local folder/file browser or keep phone-only with the notice; if implemented, wire it to the same backup restore/backup and local storage preferences without touching phone flows.
 
 **Acceptance:** Either a working TV file/folder picker flow verified on `Television_720p`, or the notice path remains documented as an accepted limitation in `STATE.md`.
+
+---
+
+## Release / post-C7 follow-ups
+
+- **Physical TV device QA:** run the C7 QA checklist on real Android TV / Google TV hardware (remote hardware, sleep/resume, network loss, low RAM, DRM/CEC, launcher banner/icon).
+- **Production signing & distribution:** supply a real release keystore (`keystore.properties` or `ANIMIRU_GITHUB_RELEASE`) and distribute per-ABI APKs (`arm64-v8a` recommended for devices); current Gradle release defaults to debug/store signing.
+- **Online verification (T6):** network was reachable in C6/C7, but extension store fetch/install/update, online source browse/search and Cloudflare-protected source flows on an installed extension still need a dedicated pass; `Source page` web workaround is untested on an online source.

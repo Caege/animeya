@@ -125,9 +125,10 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C7 — Hardening & release readiness
+## C7 — Hardening & release readiness — *complete*
 
 **Goal:** Stable, performant TV build ready to ship.
+**Result:** TV first-run welcome flow (`TvWelcomeScreen`, 3 steps, D-pad/Back, sets onboarding pref once); TV launcher label `Animiru TV` + banner; release build (R8 + resource shrink + baseline profiles) produces per-ABI APKs and installs on `Television_720p`; full QA checklist verified on emulator (cold start 461-525ms on 2GB / 682-808ms on 1GB AVD, D-pad-only main flow pass, sleep/resume on shell and player, network-loss error/Retry recovery, 1GB low-RAM WebView + local playback, background trim/process-kill recovery, phone debug smoke); user-facing `TV-README.md` written and linked. All QA is emulator-only; physical TV device QA and production signing/distribution remain as follow-ups (documented in `STATE.md`/`TODO.md`).
 
 **Tasks**
 - TV banner/icon, app name, versioning, package id.

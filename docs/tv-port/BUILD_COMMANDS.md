@@ -19,19 +19,35 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 # Phone variant (regression check)
 .\gradlew.bat :app:assembleMobileDebug --console=plain
 
-# Formatting gate
+# Test formatting gate
 .\gradlew.bat :app:spotlessCheck --console=plain
 .\gradlew.bat :app:spotlessApply --console=plain   # fix violations
+
+# TV release build (R8 + resource shrink; outputs per-ABI release APKs)
+# Tip: stop running emulators first if the host is low on memory, or cap Gradle heap (quoted for PowerShell):
+# .\gradlew.bat "-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8" :app:assembleTvRelease --console=plain
+.\gradlew.bat :app:assembleTvRelease --console=plain
 ```
+
+## Release signing note
+
+Release builds use the repository signing config (`debug`/`keystore.properties`/`ANIMIRU_GITHUB_RELEASE`);
+by default that is the debug/store key. For distribution, provide your own release keystore before building.
+See `TV-README.md` for the user-facing install/signing notes.
 
 ## APK outputs (flavor + ABI split)
 
 ```text
-TV:
+TV debug:
   app\build\outputs\apk\tv\debug\app-tv-x86-debug.apk        <- Television_720p AVD (x86 32-bit!)
   app\build\outputs\apk\tv\debug\app-tv-x86_64-debug.apk     <- x86_64 emulator
   app\build\outputs\apk\tv\debug\app-tv-arm64-v8a-debug.apk  <- real Android TV device
-Phone:
+TV release (R8 + resource shrink + baseline profile):
+  app\build\outputs\apk\tv\release\app-tv-arm64-v8a-release.apk  <- physical Android TV devices (recommended)
+  app\build\outputs\apk\tv\release\app-tv-x86-release.apk        <- Television_720p AVD
+  app\build\outputs\apk\tv\release\app-tv-x86_64-release.apk     <- x86_64 emulator
+  app\build\outputs\apk\tv\release\app-tv-universal-release.apk  <- sideload fallback (large)
+Phone debug:
   app\build\outputs\apk\mobile\debug\app-mobile-x86_64-debug.apk
 ```
 
@@ -80,6 +96,24 @@ Phone:
 
 ```powershell
 & $adb -s emulator-5556 emu kill
+```
+
+## QA helpers (C7)
+
+```powershell
+# Low-end memory profile emulator (1GB RAM; same Television_720p AVD data)
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Television_720p -port 5554 -no-window -no-snapshot-save -no-boot-anim -memory 1024
+
+# Simulate network loss on emulator (system HTTP proxy; restore with :0)
+& $adb -s emulator-5554 shell settings put global http_proxy 127.0.0.1:9
+& $adb -s emulator-5554 shell settings put global http_proxy :0
+
+# Sleep/wake and background trim/kill
+& $adb -s emulator-5554 shell input keyevent 26   # power/sleep; again to wake
+& $adb -s emulator-5554 shell input keyevent 3    # HOME (background)
+$tvPid = (& $adb -s emulator-5554 shell pidof xyz.Quickdev.Animiru.mi.tv).Trim()
+& $adb -s emulator-5554 shell am send-trim-memory $tvPid COMPLETE   # background process only
+& $adb -s emulator-5554 shell am kill xyz.Quickdev.Animiru.mi.tv
 ```
 
 ## Phone smoke test (Medium_Phone, emulator-5554, x86_64)
