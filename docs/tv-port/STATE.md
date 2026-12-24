@@ -6,7 +6,7 @@
 
 - **Updated:** 2026-12-24
 - **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`)
-- **HEAD:** `de1a570a0` — `tv: C1 TV app shell (tv flavor, manifest, nav rail)` (plus C1-close doc update)
+- **HEAD:** `6b3aab3d6` — `tv: T1 rail focus immediately switches displayed section` (plus T1-close doc update)
 - **Current checkpoint:** **C1 complete** — next is C2
 - **Next checkpoint:** C2 — Library, Anime details, navigation
 
@@ -36,7 +36,7 @@ See `TODO.md` for details/acceptance.
 
 | ID | Status | Item | Target |
 |---|---|---|---|
-| T1 | open | Rail focus should immediately update the displayed section (no OK needed) | C2 |
+| T1 | implemented (`6b3aab3d6`) — build verified; user screen verification pending | Rail focus should immediately update the displayed section (no OK needed) | C2 |
 
 ## Open decisions / questions
 
@@ -59,9 +59,9 @@ See `TODO.md` for details/acceptance.
 ```
 You are continuing the Animiru → Android TV port in C:\Users\mrcap\StudioProjects\AnimiruTV.
 Read docs/tv-port/README.md, docs/tv-port/STATE.md, and docs/tv-port/checkpoints.md first.
-C1 is complete. Start C2 — Library, Anime details, navigation. Also implement TODO T1
-(rail focus immediately switches displayed section; see docs/tv-port/TODO.md). Follow the
-agent workflow in README.md and update STATE.md before ending the session.
+C1 is complete and TODO T1 is implemented. Start C2 — Library, Anime details,
+navigation. Follow the agent workflow in README.md and update STATE.md before ending
+the session.
 ```
 
 ## Handoff log (append-only)
@@ -92,3 +92,9 @@ agent workflow in README.md and update STATE.md before ending the session.
   - Verified via `uiautomator dump` focus inspection: initial focus `Library`; Down reaches `Updates`→`History`→`Browse`→`More`; OK on each selects section and focuses content showing matching placeholder; Left returns focus to selected rail item; Right moves focus into content; Back from top-level returns to `com.google.android.tvlauncher/.MainActivity` (no app crash).
   - Phone smoke: installed `app-mobile-x86_64-debug.apk` on `Medium_Phone` (emulator-5554), launched `MainActivity`, top resumed, pid 27110, no app crash.
 - **Next session:** start C2 — Library, Anime details, navigation (see open decisions for nav stack + screen reuse). `Medium_Phone` (emulator-5554) may still be running; the headless TV emulator used for C1 was stopped — start it with the command in `README.md`.
+
+### 2026-12-24 — session 3 (TODO T1)
+
+- Implemented T1 (`6b3aab3d6`): `TvNavRailItem` now takes `onFocused` and observes `Modifier.onFocusChanged`; `TvShell` updates `selectedIndex` when a rail item gains focus, so the side content switches immediately on D-pad focus move (no OK/click needed). OK/Right still enters content; Left still returns focus to the selected rail item.
+- Build evidence: `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` → **BUILD SUCCESSFUL in 47s**.
+- User will verify the visual behavior on their screen; if a bug is found, re-open T1 in `TODO.md` with details.

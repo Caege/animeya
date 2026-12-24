@@ -6,9 +6,12 @@ Tracked follow-ups for the TV port. When an item is done, mark it done here with
 
 ## T1 — Rail focus should update displayed section immediately (no OK required)
 
-**Status:** open — target: C2
+**Status:** implemented (`6b3aab3d6`) — build verified; pending user screen verification
 **Created:** 2026-12-24
 **Area:** TV shell nav rail (`app/src/tv/java/eu/kanade/tachiyomi/ui/tv/TvApp.kt`)
+
+**Implementation note:** `TvNavRailItem` observes `Modifier.onFocusChanged` and invokes `onFocused`; the shell sets `selectedIndex` to the newly focused item, so content updates on focus move. OK/Right still moves focus into content; Left still returns to selected rail item.
+**Build evidence:** `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` → BUILD SUCCESSFUL in 47s.
 
 **Problem:** Today the displayed content only changes after clicking/OK-ing a rail item
 (`onClick` updates `selectedIndex`). On Android TV users expect moving D-pad focus
