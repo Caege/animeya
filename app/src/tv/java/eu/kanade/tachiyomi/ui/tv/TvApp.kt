@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -118,6 +119,11 @@ private fun TvShell() {
                         selectedIndex = index
                         contentFocusRequester.requestFocus()
                     },
+                    onFocused = {
+                        if (selectedIndex != index) {
+                            selectedIndex = index
+                        }
+                    },
                 )
             }
         }
@@ -153,12 +159,13 @@ private fun TvNavRailItem(
     title: String,
     icon: Painter,
     onClick: () -> Unit,
+    onFocused: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         selected = selected,
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.onFocusChanged { if (it.isFocused) onFocused() },
     ) {
         Row(
             modifier = Modifier
