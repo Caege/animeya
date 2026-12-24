@@ -6,7 +6,7 @@
 
 - **Updated:** 2026-12-24
 - **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`)
-- **HEAD:** `5d58b5108` — `tv: standardize subtle focus scale, crisp borders, glow/shadow, and header spacing` (plus doc update)
+- **HEAD:** `a23235f00` — `tv: add horizontal content inset so focus scale/glow is not clipped near rail` (plus doc update; after focus-style commit `5d58b5108`)
 - **Current checkpoint:** **C2 complete** — next is C3
 - **Next checkpoint:** C3 — Playback on TV
 
@@ -129,3 +129,9 @@ Follow the agent workflow in README.md and update STATE.md before ending the ses
 - Applied to `TvLibraryCard`, category chips, `TvMessageSurface`, `TvListItemRow`, rail items, placeholder surfaces. Increased spacing: Library header bottom 20dp + grid top 8dp + grid spacing 20dp; chips row bottom 20dp; details heading bottom 14dp + list top 6dp + row spacing 12dp + row vertical padding 16dp. Fixed default category chip label (use `MR.strings.label_default`) and gave chips explicit resting/selected/focus colors.
 - Verified on `Television_720p` (now running as emulator-5554 after reboot): rail focus shows crisp border + soft glow; library card focus has 3dp border + subtle scale and clear gap below "Library" header; chips row ("Default" selected + "Favorites Test") shows proper pills and focused "Default" chip outline/glow without touching header; Up from first card moves to "Default" chip; Down/Up/OK navigation still works; details episode focus keeps clear gap below "Episodes" heading. Build `:app:spotlessApply :app:assembleTvDebug` → BUILD SUCCESSFUL; no app crash in logcat.
 - Committed code `5d58b5108`; TV headless emulator stopped after verification.
+
+### 2026-12-24 — session 6 (TV header/rail spacing inset)
+
+- User screenshot showed the focused category chip's left border/glow clipped against the rail/content clip edge. Fix: added `contentInset = 16.dp` horizontal padding inside `LazyRow` (chips), `LazyVerticalGrid` (cards) and details `LazyColumn` (episode/season rows), and aligned Library header/subtitle + details header/heading with matching horizontal padding; grid column count now subtracts insets from available width.
+- Verified on `Television_720p`: focused "Default" chip shows full rounded primary border + soft glow with larger gap from rail; details focused episode row shows full focus border/glow without clipping; build `:app:spotlessApply :app:assembleTvDebug` → BUILD SUCCESSFUL; no app crash.
+- Committed code; TV emulator stopped after verification; next up still C3 — Playback on TV.
