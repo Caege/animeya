@@ -12,6 +12,14 @@
     <application android:banner="@drawable/tv_banner">
 
         <activity
+            android:name=".ui.tv.TvPlayerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.Tachiyomi"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <activity
             android:name=".ui.tv.TvMainActivity"
             android:exported="true"
             android:launchMode="singleTask"

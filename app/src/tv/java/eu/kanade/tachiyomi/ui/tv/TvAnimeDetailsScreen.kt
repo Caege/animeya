@@ -44,7 +44,6 @@ import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.ui.anime.AnimeSeasonItem
 import eu.kanade.tachiyomi.ui.anime.AnimeViewModel
 import eu.kanade.tachiyomi.ui.anime.EpisodeList
-import eu.kanade.tachiyomi.util.system.toast
 import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.anime.model.asAnimeCover
 import tachiyomi.i18n.MR
@@ -106,8 +105,14 @@ fun TvAnimeDetailsScreen(
                 state = currentState,
                 firstItemFocusRequester = firstItemFocusRequester,
                 fallbackFocusRequester = fallbackFocusRequester,
-                onEpisodeClick = {
-                    context.toast(context.getString(R.string.tv_playback_pending))
+                onEpisodeClick = { item ->
+                    context.startActivity(
+                        TvPlayerActivity.newIntent(
+                            context = context,
+                            animeId = animeId,
+                            episodeId = item.episode.id,
+                        ),
+                    )
                 },
                 onSeasonClick = { season -> onOpenAnime(season.seasonAnime.anime.id) },
                 modifier = Modifier.fillMaxSize(),
