@@ -16,6 +16,31 @@
             android:name="animiru.feature.cast.CastProxyServerService"
             tools:node="remove" />
 
+        <!-- External-browser OAuth redirects return to the TV shell instead of the phone MainActivity. -->
+        <activity
+            android:name=".ui.setting.track.TrackLoginActivity"
+            tools:node="remove" />
+        <activity
+            android:name=".ui.tv.TvTrackLoginActivity"
+            android:exported="true"
+            android:label="@string/track_activity_name">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="animiru" />
+
+                <data android:host="anilist-auth" />
+                <data android:host="bangumi-auth" />
+                <data android:host="myanimelist-auth" />
+                <data android:host="shikimori-auth" />
+                <data android:host="simkl-auth" />
+                <data android:host="hikka-auth" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".ui.tv.TvPlayerActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"

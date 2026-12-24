@@ -11,3 +11,19 @@ data class TvNoticeRoute(
     val title: String,
     val message: String,
 ) : NavKey
+
+@Serializable
+data object TvTrackersRoute : NavKey
+
+@Serializable
+data class TvOAuthRoute(
+    val trackerId: Long,
+    val title: String,
+    val authUrl: String,
+) : NavKey
+
+@Serializable
+data class TvWebPageRoute(
+    val title: String,
+    val url: String,
+) : NavKey

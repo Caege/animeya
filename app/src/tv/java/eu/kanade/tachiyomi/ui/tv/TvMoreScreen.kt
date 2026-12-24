@@ -27,6 +27,7 @@ import androidx.tv.material3.MaterialTheme as TvMaterialTheme
 @Composable
 fun TvMoreScreen(
     onOpenSettings: () -> Unit,
+    onOpenTrackers: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenAiring: () -> Unit,
     onOpenAbout: () -> Unit,
@@ -40,6 +41,7 @@ fun TvMoreScreen(
     var pendingFocus by remember { mutableStateOf(false) }
 
     val settingsLabel = composeStringResource(R.string.tv_more_settings)
+    val trackersLabel = composeStringResource(R.string.tv_more_trackers)
     val downloadsLabel = composeStringResource(R.string.tv_more_downloads)
     val airingLabel = composeStringResource(R.string.tv_more_airing)
     val backupLabel = composeStringResource(R.string.tv_more_backup)
@@ -89,6 +91,11 @@ fun TvMoreScreen(
                 modifier = Modifier
                     .focusRequester(firstItemFocusRequester)
                     .onPreviewKeyEvent(leftHandler),
+            )
+            TvFocusableRow(
+                title = trackersLabel,
+                onClick = onOpenTrackers,
+                modifier = Modifier.onPreviewKeyEvent(leftHandler),
             )
             TvFocusableRow(
                 title = downloadsLabel,

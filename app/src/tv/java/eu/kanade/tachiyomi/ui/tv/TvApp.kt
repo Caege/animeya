@@ -81,8 +81,31 @@ private fun TvNavHost() {
                         onOpenAiring = { navigator.push(AiringRoute) },
                         onOpenDownloads = { navigator.push(DownloadQueueRoute) },
                         onOpenSettings = { navigator.push(TvSettingsRoute) },
+                        onOpenTrackers = { navigator.push(TvTrackersRoute) },
                         onOpenAbout = { navigator.push(AboutRoute) },
                         onOpenNotice = { title, message -> navigator.push(TvNoticeRoute(title, message)) },
+                    )
+                }
+                entry<TvTrackersRoute> {
+                    TvTrackersScreen(
+                        onOpenOAuth = { trackerId, title, authUrl ->
+                            navigator.push(TvOAuthRoute(trackerId = trackerId, title = title, authUrl = authUrl))
+                        },
+                    )
+                }
+                entry<TvOAuthRoute> { route ->
+                    TvOAuthScreen(
+                        trackerId = route.trackerId,
+                        title = route.title,
+                        authUrl = route.authUrl,
+                        onDone = navigator::pop,
+                    )
+                }
+                entry<TvWebPageRoute> { route ->
+                    TvWebPageScreen(
+                        title = route.title,
+                        url = route.url,
+                        onBack = navigator::pop,
                     )
                 }
                 entry<AiringRoute> {
@@ -125,6 +148,7 @@ private fun TvNavHost() {
                         sourceId = route.sourceId,
                         listingQuery = route.listingQuery,
                         onOpenAnime = { animeId -> navigator.push(AnimeRoute(animeId, fromSource = true)) },
+                        onOpenPage = { title, url -> navigator.push(TvWebPageRoute(title, url)) },
                     )
                 }
             },

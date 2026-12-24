@@ -32,6 +32,7 @@ import androidx.paging.LoadState
 import androidx.tv.material3.Text
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import mihon.presentation.core.util.collectAsLazyPagingItems
@@ -46,6 +47,7 @@ fun TvBrowseSourceScreen(
     sourceId: Long,
     listingQuery: String?,
     onOpenAnime: (Long) -> Unit,
+    onOpenPage: (title: String, url: String) -> Unit,
 ) {
     val viewModel = assistedMetroViewModel<BrowseSourceViewModel, BrowseSourceViewModel.Factory> {
         create(sourceId = sourceId, listingQuery = listingQuery)
@@ -71,6 +73,9 @@ fun TvBrowseSourceScreen(
 
     val animeList = viewModel.animePagerFlowFlow.collectAsLazyPagingItems()
     val popularFocusRequester = remember { FocusRequester() }
+    val homeUrl = remember(source) {
+        (source as? AnimeHttpSource)?.let { runCatching { it.getHomeUrl() }.getOrNull() }
+    }
     var initialFocusDone by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(source) {
         if (!initialFocusDone) {
@@ -113,6 +118,12 @@ fun TvBrowseSourceScreen(
                         viewModel.setListing(Listing.Latest)
                     },
                     selected = state.listing == Listing.Latest,
+                )
+            }
+            if (!homeUrl.isNullOrBlank()) {
+                TvActionButton(
+                    text = composeStringResource(R.string.tv_source_page),
+                    onClick = { onOpenPage(source.name, homeUrl) },
                 )
             }
         }

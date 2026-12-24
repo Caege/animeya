@@ -55,6 +55,7 @@ fun TvShell(
     onOpenAiring: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenTrackers: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenNotice: (title: String, message: String) -> Unit,
 ) {
@@ -171,6 +172,7 @@ fun TvShell(
 
                 is TopLevelRoute.More -> TvMoreScreen(
                     onOpenSettings = onOpenSettings,
+                    onOpenTrackers = onOpenTrackers,
                     onOpenDownloads = onOpenDownloads,
                     onOpenAiring = onOpenAiring,
                     onOpenAbout = onOpenAbout,

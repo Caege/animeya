@@ -35,7 +35,7 @@ abstract class BaseOAuthLoginActivity : BaseActivity() {
         }
     }
 
-    internal fun returnToSettings() {
+    internal open fun returnToSettings() {
         finish()
 
         val intent = Intent(this, MainActivity::class.java).apply {

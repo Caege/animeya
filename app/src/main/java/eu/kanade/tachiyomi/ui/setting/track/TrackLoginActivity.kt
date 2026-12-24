@@ -2,9 +2,11 @@ package eu.kanade.tachiyomi.ui.setting.track
 
 import android.net.Uri
 import androidx.lifecycle.lifecycleScope
+import dev.zacsweers.metro.HasMemberInjections
 import kotlinx.coroutines.launch
 
-class TrackLoginActivity : BaseOAuthLoginActivity() {
+@HasMemberInjections
+open class TrackLoginActivity : BaseOAuthLoginActivity() {
 
     override fun handleResult(uri: Uri) {
         val data = when {
