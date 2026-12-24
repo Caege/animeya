@@ -445,6 +445,7 @@ private fun TvStoreDialog(
 
     val fieldFocusRequester = remember { FocusRequester() }
     val firstButtonFocusRequester = remember { FocusRequester() }
+    val cancelButtonFocusRequester = remember { FocusRequester() }
     LaunchedEffect(dialog::class) {
         runCatching {
             if (dialog is ExtensionStoreDialog.Create) {
@@ -456,12 +457,7 @@ private fun TvStoreDialog(
     }
 
     Box(
-        modifier = modifier
-            .background(Color.Black.copy(alpha = 0.78f))
-            .onPreviewKeyEvent { event ->
-                event.type == KeyEventType.KeyDown &&
-                    (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)
-            },
+        modifier = modifier.background(Color.Black.copy(alpha = 0.78f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -482,7 +478,8 @@ private fun TvStoreDialog(
                         placeholder = composeStringResource(R.string.tv_repository_url_hint),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .focusRequester(fieldFocusRequester),
+                            .focusRequester(fieldFocusRequester)
+                            .tvDialogFieldKeys(down = firstButtonFocusRequester),
                     )
                     if (dialog.processing) {
                         Text(
@@ -506,11 +503,20 @@ private fun TvStoreDialog(
                                     onCreate(repoUrl)
                                 }
                             },
-                            modifier = Modifier.focusRequester(firstButtonFocusRequester),
+                            modifier = Modifier.tvDialogButtonKeys(
+                                focusRequester = firstButtonFocusRequester,
+                                right = cancelButtonFocusRequester,
+                                up = fieldFocusRequester,
+                            ),
                         )
                         TvActionButton(
                             text = composeStringResource(R.string.tv_cancel),
                             onClick = onDismiss,
+                            modifier = Modifier.tvDialogButtonKeys(
+                                focusRequester = cancelButtonFocusRequester,
+                                left = firstButtonFocusRequester,
+                                up = fieldFocusRequester,
+                            ),
                         )
                     }
                 }
@@ -547,11 +553,18 @@ private fun TvStoreDialog(
                             onClick = {
                                 if (!dialog.processing) onCreate(dialog.url)
                             },
-                            modifier = Modifier.focusRequester(firstButtonFocusRequester),
+                            modifier = Modifier.tvDialogButtonKeys(
+                                focusRequester = firstButtonFocusRequester,
+                                right = cancelButtonFocusRequester,
+                            ),
                         )
                         TvActionButton(
                             text = composeStringResource(R.string.tv_cancel),
                             onClick = onDismiss,
+                            modifier = Modifier.tvDialogButtonKeys(
+                                focusRequester = cancelButtonFocusRequester,
+                                left = firstButtonFocusRequester,
+                            ),
                         )
                     }
                 }
@@ -580,15 +593,55 @@ private fun TvStoreDialog(
                                 onDelete(dialog.store.indexUrl)
                                 onDismiss()
                             },
-                            modifier = Modifier.focusRequester(firstButtonFocusRequester),
+                            modifier = Modifier.tvDialogButtonKeys(
+                                focusRequester = firstButtonFocusRequester,
+                                right = cancelButtonFocusRequester,
+                            ),
                         )
                         TvActionButton(
                             text = composeStringResource(R.string.tv_cancel),
                             onClick = onDismiss,
+                            modifier = Modifier.tvDialogButtonKeys(
+                                focusRequester = cancelButtonFocusRequester,
+                                left = firstButtonFocusRequester,
+                            ),
                         )
                     }
                 }
             }
         }
+    }
+}
+
+private fun Modifier.tvDialogButtonKeys(
+    focusRequester: FocusRequester,
+    left: FocusRequester? = null,
+    right: FocusRequester? = null,
+    up: FocusRequester? = null,
+    down: FocusRequester? = null,
+): Modifier = focusRequester(focusRequester).onPreviewKeyEvent { event ->
+    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+    val target = when (event.key) {
+        Key.DirectionLeft -> left
+        Key.DirectionRight -> right
+        Key.DirectionUp -> up
+        Key.DirectionDown -> down
+        else -> return@onPreviewKeyEvent false
+    }
+    if (target != null) {
+        runCatching { target.requestFocus() }
+    }
+    true
+}
+
+private fun Modifier.tvDialogFieldKeys(down: FocusRequester): Modifier = onPreviewKeyEvent { event ->
+    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+    when (event.key) {
+        Key.DirectionDown -> {
+            runCatching { down.requestFocus() }
+            true
+        }
+        Key.DirectionUp -> true
+        else -> false
     }
 }
