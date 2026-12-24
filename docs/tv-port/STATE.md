@@ -7,7 +7,7 @@
 - **Updated:** 2026-12-24
 - **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`; pushed to `origin/tv-port`, fork default branch)
 - **Remotes:** `origin` = fork <https://github.com/Caege/animeya.git> (renamed from `Caege/Animiru`; still forked from `animiruorg/Animiru`); `upstream` = <https://github.com/animiruorg/Animiru.git>. `animiru-new-main` mirrors upstream and tracks `upstream/animiru-new-main`; push TV work to `origin tv-port`. `Caege/animeruTv` is an old standalone non-fork copy — ignore.
-- **HEAD:** `8bf9c0500` - `tv: open source browser on Popular listing instead of unfiltered search` (plus this bugfix doc note)
+- **HEAD:** `e5cfaa5f8` - `tv: record source browser Popular listing fix` (latest code commit `8bf9c0500`; plus `AI_HANDOFF.md` and release build on 2026-12-24)
 - **Current checkpoint:** **C7 complete** + post-C7 bugfixes (Add repository dialog focus; Anikoto HTTPS playback TLS; source browser initial Popular listing) - all planned checkpoints (C0-C7) done; backlog T2-T7 and release/distribution follow-ups in `TODO.md`
 - **Next checkpoint:** none planned - optional follow-ups / physical device QA / release distribution
 

@@ -5,12 +5,13 @@ Written so a fresh agent/session can resume at any checkpoint with **zero prior 
 
 ## Read these first
 
-1. `STATE.md` — current checkpoint, what is done, next kickoff prompt, open questions.
-2. `checkpoints.md` — scope and acceptance criteria for each checkpoint.
-3. This file — strategy, constraints, workflow.
-4. `BUILD_COMMANDS.md` — copy-paste build/install/emulator/D-pad command cheat sheet.
-5. `TODO.md` — tracked follow-ups/backlog items (e.g. T1).
-6. `../../TV-README.md` — user-facing guide for the Animiru TV build.
+1. `../../AI_HANDOFF.md` — concise AI agent handoff (status, environment, fixes, next steps).
+2. `STATE.md` — current checkpoint, what is done, next kickoff prompt, open questions.
+3. `checkpoints.md` — scope and acceptance criteria for each checkpoint.
+4. This file — strategy, constraints, workflow.
+5. `BUILD_COMMANDS.md` — copy-paste build/install/emulator/D-pad command cheat sheet.
+6. `TODO.md` — tracked follow-ups/backlog items (e.g. T1).
+7. `../../TV-README.md` — user-facing guide for the Animiru TV build.
 
 ## Project facts
 
