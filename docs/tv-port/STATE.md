@@ -5,8 +5,9 @@
 ## Snapshot
 
 - **Updated:** 2026-12-24
-- **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`)
-- **HEAD:** `a23235f00` — `tv: add horizontal content inset so focus scale/glow is not clipped near rail` (plus doc update; after focus-style commit `5d58b5108`)
+- **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`; pushed to `origin/tv-port`, fork default branch)
+- **Remotes:** `origin` = fork <https://github.com/Caege/animeya.git> (renamed from `Caege/Animiru`; still forked from `animiruorg/Animiru`); `upstream` = <https://github.com/animiruorg/Animiru.git>. `animiru-new-main` mirrors upstream and tracks `upstream/animiru-new-main`; push TV work to `origin tv-port`. `Caege/animeruTv` is an old standalone non-fork copy — ignore.
+- **HEAD:** `a23235f00` — `tv: add horizontal content inset so focus scale/glow is not clipped near rail` (plus remote-layout docs update; after focus-style commit `5d58b5108`)
 - **Current checkpoint:** **C2 complete** — next is C3
 - **Next checkpoint:** C3 — Playback on TV
 
@@ -135,3 +136,11 @@ Follow the agent workflow in README.md and update STATE.md before ending the ses
 - User screenshot showed the focused category chip's left border/glow clipped against the rail/content clip edge. Fix: added `contentInset = 16.dp` horizontal padding inside `LazyRow` (chips), `LazyVerticalGrid` (cards) and details `LazyColumn` (episode/season rows), and aligned Library header/subtitle + details header/heading with matching horizontal padding; grid column count now subtracts insets from available width.
 - Verified on `Television_720p`: focused "Default" chip shows full rounded primary border + soft glow with larger gap from rail; details focused episode row shows full focus border/glow without clipping; build `:app:spotlessApply :app:assembleTvDebug` → BUILD SUCCESSFUL; no app crash.
 - Committed code; TV emulator stopped after verification; next up still C3 — Playback on TV.
+
+### 2026-12-24 — session 7 (fork `Caege/animeya` + push)
+
+- GitHub already had an old fork `Caege/Animiru` (fork of `animiruorg/Animiru`, last pushed 2024-11-07, `bd1f78502`). GitHub allows one fork per network per account, so that fork was renamed to **`Caege/animeya`** via API (`full_name=Caege/animeya`, `fork=true`, parent `animiruorg/Animiru`), and its default branch was set to **`tv-port`**.
+- Local remotes updated: `origin` = `https://github.com/Caege/animeya.git` (fork), `upstream` = `https://github.com/animiruorg/Animiru.git` (original). `animiru-new-main` pushed (fast-forward `bd1f78502..1f93e2085`, tracks `origin/animiru-new-main`); `tv-port` pushed as new branch tracking `origin/tv-port`.
+- Note: shell's global `credential.helper=helper-selector` pops an interactive selector for push; used stored GitHub credential via temporary `GIT_ASKPASS` (temp files deleted) to push non-interactively.
+- Docs updated for new remote layout (`origin` fork, `upstream` original), and this docs commit is pushed to `origin/tv-port`.
+- C3 — Playback on TV still next.

@@ -27,7 +27,7 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 **Tasks**
 - Decide approach: `tv` product flavor in `:app` (recommended: ViewModels live in `:app`) vs separate `:app-tv` module. Record decision + rationale in `STATE.md`.
 - Manifest for TV variant: `android.software.leanback` feature, `android.hardware.touchscreen required=false`, `android:banner`, `LEANBACK_LAUNCHER` category on TV entry point, landscape, TV-only `applicationId` suffix if needed for side-by-side install.
-- TV entry activity + TV nav shell (rail/drawer; reference `origin/animiru-tv-main`). Sections as placeholders at first: Home/Library, Browse, Updates, History, More/Settings.
+- TV entry activity + TV nav shell (rail/drawer; reference `upstream/animiru-tv-main`). Sections as placeholders at first: Home/Library, Browse, Updates, History, More/Settings.
 - Add Compose for TV dependency (or document fallback) and verify it builds/renders.
 - Exclude phone-only bits from TV variant where already trivial (e.g. `:cast`).
 
