@@ -48,6 +48,10 @@ class TvPlayerActivity : BaseActivity() {
         registerSecureActivity(this)
         super.onCreate(savedInstanceState)
 
+        // Ensure mpv assets (cacert.pem, fonts, scripts) exist before the player starts; TV does not
+        // go through the phone MainActivity.onResume hook.
+        graph.mpvConfig.copyFiles()
+
         val animeId = intent.getLongExtra(EXTRA_ANIME_ID, -1L)
         val episodeId = intent.getLongExtra(EXTRA_EPISODE_ID, -1L)
         if (animeId == -1L || episodeId == -1L) {

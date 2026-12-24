@@ -11,6 +11,7 @@ import animiru.domain.player.service.PlayerPreferences
 import animiru.domain.player.service.SubtitlePreferences
 import animiru.domain.torrent.service.TorrentUtilsImpl
 import animiru.feature.cast.CastProxyServerService
+import animiru.feature.mpvfiles.MpvConfig
 import aniyomi.core.common.torrent.TorrentPreferences
 import aniyomi.core.common.torrent.TorrentServerApi
 import dev.zacsweers.metro.AppScope
@@ -166,6 +167,7 @@ interface AppGraph : ViewModelGraph {
 
     // AM -->
     val androidStorageFolderProvider: AndroidStorageFolderProvider
+    val mpvConfig: MpvConfig
     val connectionManager: ConnectionManager
     val storageManager: StorageManager
     val downloadProvider: DownloadProvider
