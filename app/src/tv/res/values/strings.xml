@@ -2,4 +2,14 @@
 <resources>
     <string name="tv_app_name">Animiru</string>
     <string name="tv_section_placeholder">The %1$s section is coming in a later TV port checkpoint.</string>
+    <string name="tv_episode_number">Episode %1$s</string>
+    <string name="tv_episodes">Episodes</string>
+    <string name="tv_seasons">Seasons</string>
+    <string name="tv_episode_seen">Seen</string>
+    <string name="tv_playback_pending">Playback will be wired up in the next TV checkpoint (C3).</string>
+    <string name="tv_author">Author: %1$s</string>
+    <string name="tv_artist">Artist: %1$s</string>
+    <string name="tv_source">Source: %1$s</string>
+    <string name="tv_empty_episodes">No episodes found</string>
+    <string name="tv_empty_seasons">No seasons found</string>
 </resources>
