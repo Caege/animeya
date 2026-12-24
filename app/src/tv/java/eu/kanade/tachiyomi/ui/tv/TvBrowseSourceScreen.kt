@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import mihon.presentation.core.util.collectAsLazyPagingItems
+import tachiyomi.domain.source.interactor.GetRemoteAnime
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -50,7 +51,10 @@ fun TvBrowseSourceScreen(
     onOpenPage: (title: String, url: String) -> Unit,
 ) {
     val viewModel = assistedMetroViewModel<BrowseSourceViewModel, BrowseSourceViewModel.Factory> {
-        create(sourceId = sourceId, listingQuery = listingQuery)
+        create(
+            sourceId = sourceId,
+            listingQuery = listingQuery ?: GetRemoteAnime.QUERY_POPULAR,
+        )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val source = state.source

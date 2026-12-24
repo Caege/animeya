@@ -32,6 +32,7 @@ import mihon.core.navigation.HomeRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.rememberNavigator
+import tachiyomi.domain.source.interactor.GetRemoteAnime
 import androidx.compose.material3.MaterialTheme as M3MaterialTheme
 import androidx.tv.material3.ColorScheme as TvColorScheme
 import androidx.tv.material3.MaterialTheme as TvMaterialTheme
@@ -92,7 +93,12 @@ private fun TvNavHost() {
                         onSelectedIndexChange = { selectedIndex = it },
                         onOpenAnime = { animeId -> navigator.push(AnimeRoute(animeId)) },
                         onOpenBrowseSource = { sourceId ->
-                            navigator.push(BrowseSourceRoute(sourceId = sourceId, listingQuery = null))
+                            navigator.push(
+                                BrowseSourceRoute(
+                                    sourceId = sourceId,
+                                    listingQuery = GetRemoteAnime.QUERY_POPULAR,
+                                ),
+                            )
                         },
                         onOpenSearch = { navigator.push(GlobalSearchRoute()) },
                         onOpenAiring = { navigator.push(AiringRoute) },
