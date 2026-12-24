@@ -39,9 +39,10 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C2 — Library, Anime details, navigation — *next*
+## C2 — Library, Anime details, navigation — *complete*
 
 **Goal:** Core browsing loop works with a remote.
+**Result:** TV Library (focusable grid + category chips), TV Anime details (fixed header + episode/season list), and Navigator3-based `HomeRoute`/`AnimeRoute` back stack verified end-to-end on `Television_720p`. See `STATE.md` for evidence; remaining polish tracked as T2–T4 in `TODO.md`.
 
 **Tasks**
 - **TODO T1 (implemented in `6b3aab3d6`):** rail focus switches the displayed section immediately (no OK click required); keep this working. See `TODO.md`.
@@ -57,7 +58,7 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C3 — Playback on TV
+## C3 — Playback on TV — *next*
 
 **Goal:** An episode plays from TV UI with remote-friendly controls.
 

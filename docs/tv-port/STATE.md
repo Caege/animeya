@@ -6,9 +6,9 @@
 
 - **Updated:** 2026-12-24
 - **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`)
-- **HEAD:** `6b3aab3d6` — `tv: T1 rail focus immediately switches displayed section` (plus T1-close doc update)
-- **Current checkpoint:** **C1 complete** — next is C2
-- **Next checkpoint:** C2 — Library, Anime details, navigation
+- **HEAD:** `8399054ea` — `tv: C2 TV library, anime details, and navigation` (plus C2-close doc update)
+- **Current checkpoint:** **C2 complete** — next is C3
+- **Next checkpoint:** C3 — Playback on TV
 
 ## Checkpoint log
 
@@ -16,19 +16,12 @@
 |---|---|---|---|---|
 | C0 | done | `50f5dc54e` | `:app:assembleDebug` BUILD SUCCESSFUL (42s, AGP 9.4.1); x86_64 debug APK installed on `Medium_Phone` (emulator-5554); pid stable 18829; `topResumedActivity` = `MainActivity`; no app FATAL in logcat | docs + AGP pin |
 | C1 | done | `de1a570a0` | `:app:assembleTvDebug` BUILD SUCCESSFUL (2m39s); `:app:assembleMobileDebug` BUILD SUCCESSFUL (1m14s); `:app:spotlessCheck` PASS; `aapt2 dump badging` shows `package='xyz.Quickdev.Animiru.mi.tv.dev'`, `banner='res/drawable-xhdpi-v4/tv_banner.png'`, `leanback-launchable-activity: eu.kanade.tachiyomi.ui.tv.TvMainActivity`; installed `app-tv-x86-debug.apk` on `Television_720p` (emulator-5556, x86 API 36 AOSP TV); launched via `monkey -c LEANBACK_LAUNCHER` → `TvMainActivity` top resumed; D-pad rail traversal verified with uiautomator focus dumps (Library/Updates/History/Browse/More, OK selects + moves focus to content, Left returns to rail, Right enters content); Back exits cleanly to `com.google.android.tvlauncher/.MainActivity`, no app FATAL; phone APK reinstalled/launched on `Medium_Phone`, `MainActivity` top resumed, pid 27110 | `tv` flavor + tv-material shell |
-| C2 | not started | | | next |
-| C3 | not started | | | |
+| C2 | done | `8399054ea` | `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` BUILD SUCCESSFUL (45s); installed `app-tv-x86-debug.apk` on `Television_720p` (emulator-5556) with temporary seeded debug DB (12 test anime × 10 episodes inserted via sqlite3 into `tachiyomi.animedb`, not committed); verified on-screen + uiautomator: Library grid renders seeded entries, T1 rail Down/Up switches Library↔Updates placeholder immediately, Right from rail focuses first card, Left within grid moves columns, Left from first column returns focus to selected rail item (bug fixed: previously jumped to More), grid scrolls with Down (12→11→08→06→03 with border/scale focus visible), OK on card opens details with first episode focused (`1 | Episode 1 - Test Entry 12 | Seen`), Down x5 focuses episode 6 with list scroll and fixed header, OK on episode shows placeholder toast (no crash), Back pops details→Library (`Library` rail focused), Back at root exits to `com.google.android.tvlauncher/.MainActivity`, no app FATAL | TV Library grid + details + Navigator3 |
+| C3 | not started | | | next |
 | C4 | not started | | | |
 | C5 | not started | | | |
 | C6 | not started | | | |
 | C7 | not started | | | |
-
-## C1 decisions (resolved)
-
-- **Flavor vs module → `tv` product flavor in `:app`** (`flavorDimensions += "device"`; `mobile` with `isDefault = true`, `tv` with `applicationIdSuffix = ".tv"`). Rationale: ViewModels and screens live in `:app`; a separate `:app-tv` module would require extracting them first. Phone UI stays in `src/main`; TV-only code/resources/manifest live in `app/src/tv/`. `MainActivity`'s launcher intent-filter moved from `main` to `app/src/mobile/AndroidManifest.xml`.
-- **`androidx.tv:tv-material:1.1.0` works** with Compose BOM 2026.12.00 / Kotlin 2.5.0. TV shell maps `TachiyomiTheme`'s M3 color scheme into tv-material's `ColorScheme` (dark/light) and reuses `TopLevelRoute.options()` + `TABS` from `HomeScreen.kt` for rail titles/icons.
-- **TV identity:** package `xyz.Quickdev.Animiru.mi.tv.dev` (debug) / `xyz.Quickdev.Animiru.mi.tv` (release); entry `eu.kanade.tachiyomi.ui.tv.TvMainActivity`; landscape; `leanback` required, `touchscreen` not required; banner `app/src/tv/res/drawable-xhdpi/tv_banner.png` (320×180, simple generated placeholder).
-- **Focus model so far:** rail items are tv-material `Surface(selected, onClick)`; initial focus on selected rail item; Up/Down moves between rail items; OK selects section and moves focus to content placeholder; Right enters content; Left returns focus to the selected rail item; Back at root finishes to TV launcher (no nav back stack yet).
 
 ## TODO / backlog
 
@@ -36,32 +29,46 @@ See `TODO.md` for details/acceptance.
 
 | ID | Status | Item | Target |
 |---|---|---|---|
-| T1 | implemented (`6b3aab3d6`) — build verified; user screen verification pending | Rail focus should immediately update the displayed section (no OK needed) | C2 |
+| T1 | done (`6b3aab3d6`) | Rail focus immediately updates displayed section | C2 |
+| T2 | open | Restore library grid focus/scroll when returning from details | C3/C5 |
+| T3 | open | TV Library search, filters, sorting, multi-select actions | C4/C5 |
+| T4 | open | TV details header actions & secondary features | C3/C5 |
+
+## C2 decisions (resolved)
+
+- **Navigation stack:** reuse `core:navigation` (`rememberNavigator(HomeRoute)` + `NavigatorDisplay`, decorators `rememberSaveableStateHolderNavEntryDecorator()` + `rememberViewModelStoreNavEntryDecorator()`, `LocalNavigator` provided). TV entry provider in `TvApp.kt` maps `HomeRoute → TvShell`, `AnimeRoute → TvAnimeDetailsScreen`; root Back falls through to activity → TV launcher (verified). `AnimeRoute`/`AnimeRoute(fromSource)` reused for details and season drill-down.
+- **Screen reuse:** TV-specific composables in `app/src/tv/.../ui/tv/` reuse existing state holders: `metroViewModel<LibraryViewModel>()` for Library (state.activeCategory / displayedCategories / getItemsForCategory / updateActiveCategoryIndex) and `assistedMetroViewModel<AnimeViewModel, AnimeViewModel.Factory> { create(animeId, isFromSource) }` for details (processedEpisodes / processedSeasons). Phone composables untouched.
+- **TV Library UI:** header + category chip row (shown when >1 category, calls `updateActiveCategoryIndex`) + `LazyVerticalGrid` with fixed column count computed from available width (min cell 190dp, spacing 18dp; 3 columns on 720p AVD). Cards are tv-material clickable `Surface` with explicit focused border (3dp primary) and focused scale 1.05x, `AnimeCover.Book` + 2-line title. Loading/empty states are focusable message surfaces.
+- **TV Details UI:** fixed header (not scrollable) with cover, title, author/artist, source name, genres, description; below it a weighted `LazyColumn` of episodes (or seasons when `anime.fetchType == FetchType.Seasons`; season click pushes `AnimeRoute(seasonId)`). Episode rows: leading number, name (fallback `Episode N`), Seen badge, tv-material clickable Surface with 3dp focus border and `scale = 1f` (no growth). Header is fixed above the list so initial focus on first episode cannot scroll header out of view.
+- **Focus rules:** rail item focus selects section immediately (T1). Rail OK/Right increments `contentFocusRequest`; content screen requests focus after frame/state load (`TvLibraryScreen` first card or message surface; details first episode or empty message). Library grid first-column Left returns focus explicitly to selected rail item via `onNavigateLeft`/`onPreviewKeyEvent`; other columns use default grid navigation. Placeholder sections still handle Left explicitly. Focus visuals: tv-material Surface focus colors + explicit primary border 3dp.
+- **Episode OK placeholder:** shows toast `tv_playback_pending` ("Playback will be wired up in the next TV checkpoint (C3)"); wiring to `PlayerActivity`/TV player is C3.
+- **Root theme:** `TvApp` wraps content in tv-material `Surface` with `background`/`onBackground` colors so default text content color is correct (fixed black-on-dark "Library" heading).
 
 ## Open decisions / questions
 
-- **C2 — nav stack:** how TV screens integrate with the existing `core:navigation` Navigation3 graph (`AppNavGraph`, `Navigator`) vs a separate TV nav state; phone `HomeScreen` uses `HomeRoute` + `TopLevelRoute` tab navigator. Aim to reuse `Navigator`/routes for details/player without disturbing phone.
-- **C2 — screen reuse strategy:** build TV composables that call existing TV-agnostic pieces/ViewModels where possible; decide per screen whether to wrap phone composables or write TV-specific layouts in `app/src/tv/`. Record decisions in handoff.
+- **C3 — player integration:** decide how TV episode click opens playback: reuse existing `PlayerActivity` (has touch gestures/overlays) with a TV mode (bypass gesture handlers/overlays, remote key mapping), or build a TV-specific player screen/activity reusing `PlayerViewModel`/player backend (mpv/ExoPlayer). Inspect `PlayerActivity`, `PlayerScreen`, `PlayerViewModel`, `PlayerPreferences` first; keep phone player untouched unless guarded.
+- **C3 — track/episode list focus restore:** back from player should return to details keeping focused episode; track with T2-style state preservation if needed.
 - **C4/C6 — WebView/auth flows** on TV (extensions, Cloudflare, tracker OAuth): inventory in C4, decide workarounds vs graceful degradation in C6.
+- **T3/T4** scope questions are in `TODO.md`.
 
 ## Known issues / gotchas
 
 - Android Studio 2026.1.4 rejects AGP 9.5.3 → pinned to 9.4.1 (see `README.md`). Upstream sync will conflict on `gradle/libs.versions.toml:4`; re-apply `9.4.1`.
 - No `java` on PATH in plain shells → set `$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"` before Gradle.
 - Debug APKs are flavor + ABI split: TV → `app\build\outputs\apk\tv\debug\app-tv-<abi>-debug.apk`; phone → `app\build\outputs\apk\mobile\debug\app-mobile-<abi>-debug.apk`.
-- **`Television_720p` AVD is x86 32-bit** (not x86_64) → install `app-tv-x86-debug.apk` there. `Medium_Phone` is x86_64.
-- `Television_720p` can be run headless: `emulator -avd Television_720p -port 5556 -no-window -no-snapshot-save -no-boot-anim` (first window-less focus checks work; use `uiautomator dump` to inspect focused node).
-- Spotless is enforced: run `.\gradlew.bat :app:spotlessApply` before checkpoints commit.
-- TV app currently shows placeholder content in each section; only shell/section switching exists.
+- `Television_720p` AVD is x86 32-bit (API 36, AOSP TV, density ~1.33); install `app-tv-x86-debug.apk`. `Medium_Phone` is x86_64.
+- Run TV AVD headless: `emulator -avd Television_720p -port 5556 -no-window -no-snapshot-save -no-boot-anim`; inspect focus with `uiautomator dump /sdcard/ui.xml` (look for `focused="true"`). The C2 headless instance was killed after verification.
+- Spotless is enforced: run `.\gradlew.bat :app:spotlessApply` before checkpoint commits.
+- TV Library lacks search/filters/sorting/multi-select (T3); TV details has no header actions (T4); grid focus/scroll resets after returning from details (T2).
+- **Seeding test data:** for C2 verification the debug app DB on `Television_720p` was temporarily seeded via `adb` `run-as` + local `sqlite3.exe` (12 `anime` rows with `user_favorite_at`, `anime_category` rows to category 0, 120 `episode` rows; `PRAGMA wal_checkpoint(TRUNCATE)`, remove `-wal`/`-shm`). Not part of the repo; avoid committing any seed data. `Television_720p` may still hold the seeded DB if its userdata persisted.
 
 ## Kickoff prompt for the next agent
 
 ```
 You are continuing the Animiru → Android TV port in C:\Users\mrcap\StudioProjects\AnimiruTV.
-Read docs/tv-port/README.md, docs/tv-port/STATE.md, and docs/tv-port/checkpoints.md first.
-C1 is complete and TODO T1 is implemented. Start C2 — Library, Anime details,
-navigation. Follow the agent workflow in README.md and update STATE.md before ending
-the session.
+Read docs/tv-port/README.md, docs/tv-port/STATE.md, docs/tv-port/TODO.md, and
+docs/tv-port/checkpoints.md first. C2 is complete. Start C3 — Playback on TV.
+Follow the agent workflow in README.md and update STATE.md before ending the session.
 ```
 
 ## Handoff log (append-only)
@@ -91,10 +98,26 @@ the session.
   - Started headless `Television_720p` on port 5556 (x86, API 36, AOSP TV; `sdk_google_atv_x86`); installed `app-tv-x86-debug.apk`; resolved `LEANBACK_LAUNCHER` to `TvMainActivity`; `monkey -p xyz.Quickdev.Animiru.mi.tv.dev -c android.intent.category.LEANBACK_LAUNCHER 1` launched `TvMainActivity` (top resumed).
   - Verified via `uiautomator dump` focus inspection: initial focus `Library`; Down reaches `Updates`→`History`→`Browse`→`More`; OK on each selects section and focuses content showing matching placeholder; Left returns focus to selected rail item; Right moves focus into content; Back from top-level returns to `com.google.android.tvlauncher/.MainActivity` (no app crash).
   - Phone smoke: installed `app-mobile-x86_64-debug.apk` on `Medium_Phone` (emulator-5554), launched `MainActivity`, top resumed, pid 27110, no app crash.
-- **Next session:** start C2 — Library, Anime details, navigation (see open decisions for nav stack + screen reuse). `Medium_Phone` (emulator-5554) may still be running; the headless TV emulator used for C1 was stopped — start it with the command in `README.md`.
 
 ### 2026-12-24 — session 3 (TODO T1)
 
 - Implemented T1 (`6b3aab3d6`): `TvNavRailItem` now takes `onFocused` and observes `Modifier.onFocusChanged`; `TvShell` updates `selectedIndex` when a rail item gains focus, so the side content switches immediately on D-pad focus move (no OK/click needed). OK/Right still enters content; Left still returns focus to the selected rail item.
 - Build evidence: `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` → **BUILD SUCCESSFUL in 47s**.
 - User will verify the visual behavior on their screen; if a bug is found, re-open T1 in `TODO.md` with details.
+
+### 2026-12-24 — session 4 (C2)
+
+- **Decision:** TV navigation uses `core:navigation` `Navigator`/`NavigatorDisplay` with root `HomeRoute` and pushed `AnimeRoute` entries; TV screens in `app/src/tv/.../ui/tv/` reuse `LibraryViewModel` (`metroViewModel`) and `AnimeViewModel` (`assistedMetroViewModel`), phone UI untouched.
+- Split shell into `TvShell.kt`; rewrote `TvApp.kt` as theme + tv-material root `Surface` + NavigatorDisplay host; added `TvLibraryScreen.kt` (category chips + focusable grid cards with `AnimeCover.Book`, loading/empty message surfaces, onNavigateLeft) and `TvAnimeDetailsScreen.kt` (fixed header, weighted episode/season list, Seen badges, initial focus first item/empty message, episode OK toast placeholder, seasons push `AnimeRoute`).
+- Fixed bugs found during emulator verification:
+  - Root content color was wrong outside tv `Surface` (black "Library" heading) → wrapped root in tv-material `Surface` with background/onBackground colors.
+  - Left from first grid column jumped to vertically-nearest rail item (`More`), switching section due to T1; fixed by computing fixed column count and intercepting Left on first-column cards + message surfaces to focus the selected rail item explicitly.
+  - Details initial focus auto-scrolled header out of view and rows default-scaled 1.1× → restructured to fixed header + weighted `LazyColumn`, disabled row scale.
+- Added tv strings: episode/season labels, Seen badge, Author/Artist/Source labels, empty lists, playback placeholder toast.
+- **C2 complete** (`8399054ea`):
+  - Verification used temporary seeded debug DB on `Television_720p` (12 test anime, 10 eps each) via `sqlite3.exe` + `adb run-as`; not committed.
+  - Verified: `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` → **BUILD SUCCESSFUL in 45s**.
+  - D-pad path: launch → focus rail Library → Right → first grid card focused (`TV Test Anime 12`) → Right/Down navigate cards with visible focus border/scale → scroll works (focus reached `TV Test Anime 03`, list scrolled) → Left in grid moves columns (`TV Test Anime 08`→`09`) → Left on first column returns focus to rail `Library` (fixed) → Right returns to first card → OK opens details, first episode focused (`1 | Episode 1 - Test Entry 12 | Seen`) → Down x5 focuses episode 6 (list scrolls, header stays visible) → OK shows playback placeholder toast, no crash → Back pops to Library (rail `Library` focused) → Back at root exits to `com.google.android.tvlauncher/.MainActivity`. No app FATAL in logcat.
+  - T1 regression verified: rail Down to `Updates` immediately shows Updates placeholder; Up back to `Library` immediately shows grid.
+  - Headless TV emulator stopped after verification; `Medium_Phone` left as found.
+- **Next session:** start C3 — Playback on TV (see open decisions on player integration).

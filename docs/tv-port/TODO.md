@@ -6,7 +6,7 @@ Tracked follow-ups for the TV port. When an item is done, mark it done here with
 
 ## T1 — Rail focus should update displayed section immediately (no OK required)
 
-**Status:** implemented (`6b3aab3d6`) — build verified; pending user screen verification
+**Status:** done (`6b3aab3d6`; verified on `Television_720p` in C2 session — Up/Down on rail switches placeholder/content immediately, e.g. Library grid ↔ Updates)
 **Created:** 2026-12-24
 **Area:** TV shell nav rail (`app/src/tv/java/eu/kanade/tachiyomi/ui/tv/TvApp.kt`)
 
@@ -30,3 +30,41 @@ without having to press OK.
   to the newly focused section without pressing OK (verify via `uiautomator dump` text / screenshot).
 - OK/Right enters content; Left returns focus to the selected rail item.
 - `:app:assembleTvDebug`, `:app:assembleMobileDebug`, `:app:spotlessCheck` pass; evidence recorded in `STATE.md`.
+
+---
+
+## T2 — Restore library grid focus/scroll when returning from details
+
+**Status:** open — target: C3/C5
+**Created:** 2026-12-24 (found during C2 verification)
+**Area:** `TvLibraryScreen.kt`, `TvShell.kt`
+
+**Problem:** After Back from TV Anime details, the selected rail tab is restored but focus lands on the rail's selected item (`LaunchedEffect` in `TvShell`); pressing Right/OK then focuses the *first* grid card and the grid is back at the top. It loses the previously focused card/scroll position.
+
+**Desired behavior:** Opening details from a mid-grid card and pressing Back returns focus to that same card with the grid scroll preserved.
+
+**Hint:** Hoist a `LazyGridState` (or save `firstVisibleItemIndex/offset`) + last focused item id per category in saveable state; on return request focus on that item's `FocusRequester`, else fall back to first card. Or use `focusRestorer`/remembered focus targets.
+
+**Acceptance:** Open details from a mid-grid card → Back → same card focused, same scroll; build/spotless pass.
+
+---
+
+## T3 — TV Library search, filters, sorting, multi-select actions
+
+**Status:** open — target: C4/C5
+**Created:** 2026-12-24 (scope trimmed from C2)
+
+**Problem:** C2 TV Library shows category chips + grid and opens details. Phone `LibraryTab` also has search, filter/settings sheet, and long-press selection with actions (mark seen/unseen, download, delete, change category, migrate). None are reachable on TV yet.
+
+**Acceptance:** Decide which actions are needed on TV; expose search/filter/sort and at least mark-seen + remove-from-library via D-pad-friendly UI (long-press OK or a context dialog). Keep phone behavior untouched.
+
+---
+
+## T4 — TV Anime details header actions & secondary features
+
+**Status:** open — target: C3/C5
+**Created:** 2026-12-24 (scope trimmed from C2)
+
+**Problem:** TV details header is informational only; no focusable actions (add/remove library, refresh, mark previous seen, trackers, notes, related anime, source settings). Only the episode/season list is interactive.
+
+**Acceptance:** Add TV-focusable header actions as needed (at minimum add/remove library and refresh), plus route hooks for trackers/notes/related when their TV screens exist. Keep focus order predictable (header actions ↔ episodes) and verify on `Television_720p`.

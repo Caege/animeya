@@ -32,7 +32,7 @@ Written so a fresh agent/session can resume at any checkpoint with **zero prior 
 5. **Branching** — TV work on `tv-port` (from `animiru-new-main`). Merge `origin/animiru-new-main` at checkpoints when practical; keep conflicting edits confined to a few files (AGP pin, version catalogs, manifests).
 6. **Non-goals on TV** — Chromecast/cast module, phone widgets, touch gesture overlays, external-player integration.
 
-## Current implementation (after C1)
+## Current implementation (after C2)
 
 - **Flavor:** `device` dimension in `app/build.gradle.kts` with `mobile` (default) and `tv` (`applicationIdSuffix = ".tv"`). TV build = `:app:assembleTvDebug`, phone build = `:app:assembleMobileDebug`.
 - **Source sets:**
@@ -41,10 +41,14 @@ Written so a fresh agent/session can resume at any checkpoint with **zero prior 
   - `app/src/mobile/…` currently only has the manifest; phone UI stays in `main` (unchanged).
   - `app/src/tv/AndroidManifest.xml` — `leanback` required, `touchscreen` not required, `android:banner`, `TvMainActivity` with `LAUNCHER` + `LEANBACK_LAUNCHER`.
   - `app/src/tv/java/eu/kanade/tachiyomi/ui/tv/TvMainActivity.kt` — `BaseActivity`, `setComposeContent { TvApp() }`.
-  - `app/src/tv/java/eu/kanade/tachiyomi/ui/tv/TvApp.kt` — tv-material theme wrap + nav rail shell with the five `TopLevelRoute` tabs (`TABS`), focus handling (D-pad up/down between rail items, OK selects + moves focus to content, left/right toggles rail↔content), placeholder content per section.
-  - `app/src/tv/res/values/strings.xml` — TV-only Android strings (`tv_app_name`, `tv_section_placeholder`).
+  - `app/src/tv/java/eu/kanade/tachiyomi/ui/tv/TvApp.kt` — tv-material theme wrap (app M3 colors → tv `ColorScheme`), root `Surface` with `onBackground` content color, and the TV nav host: `rememberNavigator(HomeRoute)` + `NavigatorDisplay` (saveable + ViewModelStore decorators), `LocalNavigator` provided, entries `HomeRoute -> TvShell`, `AnimeRoute -> TvAnimeDetailsScreen`; `navigator.push(AnimeRoute(id))` opens details.
+  - `app/src/tv/java/eu/kanade/tachiyomi/ui/tv/TvShell.kt` — nav rail shell with the five `TopLevelRoute` tabs (`TABS`), T1 behavior (focus on rail item immediately switches displayed section), OK/Right requests focus into content, placeholder sections for non-Library tabs, `TvNavRailItem`.
+  - `app/src/tv/java/eu/kanade/tachiyomi/ui/tv/TvLibraryScreen.kt` — TV Library using `metroViewModel<LibraryViewModel>()`: header, category chips when >1 category (calls `updateActiveCategoryIndex`), `LazyVerticalGrid` of focusable cards (tv `Surface` clickable with focus border/scale, `AnimeCover.Book`, title), loading/empty message surfaces, first-column Left returns focus to the selected rail item (returns `onNavigateLeft`), Right/OK from rail focuses the first card.
+  - `app/src/tv/java/eu/kanade/tachiyomi/ui/tv/TvAnimeDetailsScreen.kt` — TV details using `assistedMetroViewModel<AnimeViewModel, AnimeViewModel.Factory>` (`create(animeId, isFromSource)`): fixed header (cover, title, author/artist, source name, genres, cleaned description) above a weighted episode list (or seasons list for `FetchType.Seasons`; season click pushes `AnimeRoute(seasonId)`); episode rows focusable with number, title, Seen badge; initial focus on first episode (or empty message). Episode OK currently shows a placeholder toast (`tv_playback_pending`) — playback wiring is C3. Back via remote pops details → library, Back at root exits to launcher.
+  - `app/src/tv/res/values/strings.xml` — TV-only Android strings (app title, placeholder, episode/season labels, detail labels, C3 playback placeholder).
   - `app/src/tv/res/drawable-xhdpi/tv_banner.png` — 320×180 TV banner.
-- **Back behavior (C1):** Back at top-level exits to the TV launcher (no custom back stack yet; C2 adds real navigation).
+- **Back behavior:** NavigatorDisplay pops details → Library; Back at root exits to the TV launcher (verified). Returning from details to `TvShell` restores the selected rail tab (saveable state); focus lands on the selected rail item, then Right/OK returns to the grid's first card.
+- **Guidelines verified in C2:** focusable cards/rows use tv-material clickable `Surface` with explicit focused border (`primary`, 3dp) and subtle card scale (1.05x; list rows use 1x), grid uses fixed columns derived from available width (min cell ~190dp), header is fixed above the scrollable episodes list so initial focus on the first episode cannot scroll the header away.
 - **Dependency:** `androidx.tv:tv-material:1.1.0` added in `gradle/libs.versions.toml` (`androidx-tv-material`) and `app/build.gradle.kts`.
 
 ## Agent workflow (every session)
