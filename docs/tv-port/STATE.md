@@ -7,9 +7,9 @@
 - **Updated:** 2026-12-24
 - **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`; pushed to `origin/tv-port`, fork default branch)
 - **Remotes:** `origin` = fork <https://github.com/Caege/animeya.git> (renamed from `Caege/Animiru`; still forked from `animiruorg/Animiru`); `upstream` = <https://github.com/animiruorg/Animiru.git>. `animiru-new-main` mirrors upstream and tracks `upstream/animiru-new-main`; push TV work to `origin tv-port`. `Caege/animeruTv` is an old standalone non-fork copy — ignore.
-- **HEAD:** `a23235f00` — `tv: add horizontal content inset so focus scale/glow is not clipped near rail` (plus remote-layout docs update; after focus-style commit `5d58b5108`)
-- **Current checkpoint:** **C2 complete** — next is C3
-- **Next checkpoint:** C3 — Playback on TV
+- **HEAD:** `0cf37295c` — `tv: C3 TV playback screen with D-pad controls and track switching` (plus C3-close doc update)
+- **Current checkpoint:** **C3 complete** — next is C4
+- **Next checkpoint:** C4 — Browse, Search, Extensions, Sources
 
 ## Checkpoint log
 
@@ -18,8 +18,8 @@
 | C0 | done | `50f5dc54e` | `:app:assembleDebug` BUILD SUCCESSFUL (42s, AGP 9.4.1); x86_64 debug APK installed on `Medium_Phone` (emulator-5554); pid stable 18829; `topResumedActivity` = `MainActivity`; no app FATAL in logcat | docs + AGP pin |
 | C1 | done | `de1a570a0` | `:app:assembleTvDebug` BUILD SUCCESSFUL (2m39s); `:app:assembleMobileDebug` BUILD SUCCESSFUL (1m14s); `:app:spotlessCheck` PASS; `aapt2 dump badging` shows `package='xyz.Quickdev.Animiru.mi.tv.dev'`, `banner='res/drawable-xhdpi-v4/tv_banner.png'`, `leanback-launchable-activity: eu.kanade.tachiyomi.ui.tv.TvMainActivity`; installed `app-tv-x86-debug.apk` on `Television_720p` (emulator-5556, x86 API 36 AOSP TV); launched via `monkey -c LEANBACK_LAUNCHER` → `TvMainActivity` top resumed; D-pad rail traversal verified with uiautomator focus dumps (Library/Updates/History/Browse/More, OK selects + moves focus to content, Left returns to rail, Right enters content); Back exits cleanly to `com.google.android.tvlauncher/.MainActivity`, no app FATAL; phone APK reinstalled/launched on `Medium_Phone`, `MainActivity` top resumed, pid 27110 | `tv` flavor + tv-material shell |
 | C2 | done | `8399054ea` | `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` BUILD SUCCESSFUL (45s); installed `app-tv-x86-debug.apk` on `Television_720p` (emulator-5556) with temporary seeded debug DB (12 test anime × 10 episodes inserted via sqlite3 into `tachiyomi.animedb`, not committed); verified on-screen + uiautomator: Library grid renders seeded entries, T1 rail Down/Up switches Library↔Updates placeholder immediately, Right from rail focuses first card, Left within grid moves columns, Left from first column returns focus to selected rail item (bug fixed: previously jumped to More), grid scrolls with Down (12→11→08→06→03 with border/scale focus visible), OK on card opens details with first episode focused (`1 | Episode 1 - Test Entry 12 | Seen`), Down x5 focuses episode 6 with list scroll and fixed header, OK on episode shows placeholder toast (no crash), Back pops details→Library (`Library` rail focused), Back at root exits to `com.google.android.tvlauncher/.MainActivity`, no app FATAL | TV Library grid + details + Navigator3 |
-| C3 | not started | | | next |
-| C4 | not started | | | |
+| C3 | done | `0cf37295c` | `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` BUILD SUCCESSFUL; on `Television_720p` (headless emulator-5556) seeded a local-source anime `ZZ Local Video` (source_id=0, internal storage dir via temp prefs, 3-min MKV with 2 audio + 2 subtitle tracks in app files). Verified: details episode OK launches `TvPlayerActivity`, MKV plays (screenshot); controls auto-hide after 4s while playing; OK pauses (Play button + frozen 0:10 over 2s) and resumes; controls show title/episode/time `x / 3:00`, Play/Pause, ±10s, Subtitles, Audio, Speed 1x, Aspect Fit to screen, Close controls; hidden Left/Right ±10s seek with hint (`+10s` screenshot) and position jumps (0:16→0:45 incl. playback+dump time); Down opens Tracks; Subtitles menu lists Off/#1 English/#2 Japanese, focused Japanese + OK selects primary (`sid=2`, reopen shows Japanese Selected); Audio menu lists Off/English Stereo/Japanese Stereo, select Japanese (`aid=2`), reopen shows Japanese Stereo Selected; Speed cycles to `1.25x`; Aspect cycles to `Aspect Stretched to screen`; Back hides controls then exits to details (`TvMainActivity`), episode DB progress saved `user_last_second_seen=136000`, `state_total_seconds=180000`, `user_seen=1`; no app FATAL | TV player + controls + track menu |
+| C4 | not started | | | next |
 | C5 | not started | | | |
 | C6 | not started | | | |
 | C7 | not started | | | |
@@ -34,6 +34,7 @@ See `TODO.md` for details/acceptance.
 | T2 | open | Restore library grid focus/scroll when returning from details | C3/C5 |
 | T3 | open | TV Library search, filters, sorting, multi-select actions | C4/C5 |
 | T4 | open | TV details header actions & secondary features | C3/C5 |
+| T5 | open | TV player polish (seekbar scrub, skip-intro, episode picker, delay settings, custom buttons, quality/hoster picker) | C5/C7 |
 
 ## C2 decisions (resolved)
 
@@ -42,15 +43,21 @@ See `TODO.md` for details/acceptance.
 - **TV Library UI:** header + category chip row (shown when >1 category, calls `updateActiveCategoryIndex`) + `LazyVerticalGrid` with fixed column count computed from available width (min cell 190dp, spacing 18dp; 3 columns on 720p AVD). Cards are tv-material clickable `Surface` with explicit focused border (3dp primary) and focused scale 1.05x, `AnimeCover.Book` + 2-line title. Loading/empty states are focusable message surfaces.
 - **TV Details UI:** fixed header (not scrollable) with cover, title, author/artist, source name, genres, description; below it a weighted `LazyColumn` of episodes (or seasons when `anime.fetchType == FetchType.Seasons`; season click pushes `AnimeRoute(seasonId)`). Episode rows: leading number, name (fallback `Episode N`), Seen badge, tv-material clickable Surface with 3dp focus border and `scale = 1f` (no growth). Header is fixed above the list so initial focus on first episode cannot scroll header out of view.
 - **Focus rules:** rail item focus selects section immediately (T1). Rail OK/Right increments `contentFocusRequest`; content screen requests focus after frame/state load (`TvLibraryScreen` first card or message surface; details first episode or empty message). Library grid first-column Left returns focus explicitly to selected rail item via `onNavigateLeft`/`onPreviewKeyEvent`; other columns use default grid navigation. Placeholder sections still handle Left explicitly. Focus visuals: tv-material Surface focus colors + explicit primary border 3dp.
-- **Episode OK placeholder:** shows toast `tv_playback_pending` ("Playback will be wired up in the next TV checkpoint (C3)"); wiring to `PlayerActivity`/TV player is C3.
+- **Episode OK (superseded in C3):** details episode OK now launches `TvPlayerActivity` (the C2 placeholder toast was removed).
 - **Root theme:** `TvApp` wraps content in tv-material `Surface` with `background`/`onBackground` colors so default text content color is correct (fixed black-on-dark "Library" heading).
+
+## C3 decisions (resolved)
+
+- **Separate TV player host:** `TvPlayerActivity` in `app/src/tv` (not modifying phone `PlayerActivity`/`PlayerScreen`). Reuses `PlayerViewModel` via `graph.viewModelFactory`, `MpvSurface`, `PlayerViewModel.init/loadHosters`, track/subtitle lists and `MpvVideoTrack.selection`/`getTrackTitle`. Lifecycle mirrors phone essentials: immersive bars + keep screen on, `saveHistory()` + `pause()` on background, `deletePendingEpisodes()` + `mpvCommand("stop")` when finishing, volume restore on resume, `player.release()`/`stopHttpServer()` in `onDestroy`. Manifest: landscape, `exported=false`, configChanges. Hardware media keys handled in Activity `onKeyDown`; all D-pad/Back handled in Compose.
+- **TV player controls:** single overlay with top info/time + progress bar + `LazyRow` of tv-material buttons (Play/Pause, -10s, +10s, Subtitles, Audio, Speed, Aspect, Next episode if `hasNextEpisode`, Close controls) using shared `TvFocusStyles` (1.04x focused, 3dp primary border, glow). Auto-hide controls after 4s while playing; stay visible while paused. Track overlay: centered 600dp wide column, Subtitles/Audio tabs, LazyColumn with Off + tracks; selecting track sets primary `sid`/`aid` directly via mpv properties and clears `secondary-sid`, avoiding phone `selectSub()`'s primary/secondary toggle behavior. Speed cycles fixed `0.5, 0.75, 1, 1.25, 1.5, 2` via `setPropertyFloat("speed", ...)`; Aspect uses `handlePlayerEvent(PlayerEvent.ChangeAspect)` reading/updating `playerPreferences.aspectState`.
+- **Remote key map:** while controls hidden: OK/Enter = play/pause (pausing opens controls), Left/Right = seek ±10s (hint overlay), Up = show controls, Down = open Subtitles menu, Menu = show controls, Back = exit to details (via BackHandler); while controls visible: D-pad moves button focus, OK activates, Menu hides controls, Back hides controls (controls Visible effect requests focus on Play/Pause; hidden effect requests focus on root `Box`); while track overlay open: D-pad moves rows/tabs, OK selects, Back/Menu closes overlay. **`PlayerViewModel.seekBy` takes SECONDS** (fixed bug: initially passed ms and jumped to end).
+- **Progress/seen:** PlayerViewModel `onSecondReached`/`saveHistory` unchanged; TV player exit saved `lastSecondSeen=136000ms` of 180000ms and set `user_seen=1` (75% threshold) in DB. Details episode list shows Seen badge after.
 
 ## Open decisions / questions
 
-- **C3 — player integration:** decide how TV episode click opens playback: reuse existing `PlayerActivity` (has touch gestures/overlays) with a TV mode (bypass gesture handlers/overlays, remote key mapping), or build a TV-specific player screen/activity reusing `PlayerViewModel`/player backend (mpv/ExoPlayer). Inspect `PlayerActivity`, `PlayerScreen`, `PlayerViewModel`, `PlayerPreferences` first; keep phone player untouched unless guarded.
-- **C3 — track/episode list focus restore:** back from player should return to details keeping focused episode; track with T2-style state preservation if needed.
+- **C4 — Browse section:** decide TV Browse content: sources list, extensions management, global search, popular/latest browse source; reuse `BrowseViewModel`/`ExtensionViewModel` etc. Inspect phone `BrowseTab`/`BrowseSourceScreen`/`GlobalSearchScreen` and webview dependencies; consider WebView focus issues on TV. Text input via leanback IME; source browsing needs D-pad-friendly grid/list.
 - **C4/C6 — WebView/auth flows** on TV (extensions, Cloudflare, tracker OAuth): inventory in C4, decide workarounds vs graceful degradation in C6.
-- **T3/T4** scope questions are in `TODO.md`.
+- **T2/T3/T4/T5** scope questions are in `TODO.md`.
 
 ## Known issues / gotchas
 
@@ -61,15 +68,17 @@ See `TODO.md` for details/acceptance.
 - Run TV AVD headless: `emulator -avd Television_720p -port 5556 -no-window -no-snapshot-save -no-boot-anim`; inspect focus with `uiautomator dump /sdcard/ui.xml` (look for `focused="true"`). The C2 headless instance was killed after verification.
 - Spotless is enforced: run `.\gradlew.bat :app:spotlessApply` before checkpoint commits.
 - TV Library lacks search/filters/sorting/multi-select (T3); TV details has no header actions (T4); grid focus/scroll resets after returning from details (T2).
-- **Seeding test data:** for C2 verification the debug app DB on `Television_720p` was temporarily seeded via `adb` `run-as` + local `sqlite3.exe` (12 `anime` rows with `user_favorite_at`, `anime_category` rows to category 0, 120 `episode` rows; `PRAGMA wal_checkpoint(TRUNCATE)`, remove `-wal`/`-shm`). Not part of the repo; avoid committing any seed data. `Television_720p` may still hold the seeded DB if its userdata persisted.
+- TV player limitations (T5): no seekbar scrubbing, skip-intro, episode picker, custom buttons, subtitle/audio delay/appearance, external track add, hoster/quality picker. Track menu uses simple primary `sid`/`aid` selection; selecting an already selected track sets same ID (keeps enabled, unlike phone's toggle-off). Back on TV player at root exits to details; no PiP/cast.
+- `PlayerViewModel.seekBy/seekTo` use **seconds**; `playbackData.position/duration` are seconds; DB progress times are milliseconds.
+- **Seeding test data:** for C2 verification the debug app DB was seeded via `adb run-as` + local `sqlite3.exe` (12 stub anime + 120 episodes). For C3 verification added a local-source anime (`source_id=0`, `id=200`, title `ZZ Local Video`) + episode (`id=2000`, url `TV Local Show/Episode 1.mkv`), copied a generated 3-min MKV (2 audio, 2 subtitle tracks) into app-internal `files/Animiru/localanime/TV Local Show/Episode 1.mkv`, and temporarily added `__APP_STATE_storage_dir = file:///data/user/0/xyz.Quickdev.Animiru.mi.tv.dev/files/Animiru` to shared prefs so `LocalSource` can read it without external-storage permissions. Temporary emulator data only; never commit seeds. `Television_720p` emulator was stopped after verification.
 
 ## Kickoff prompt for the next agent
 
 ```
 You are continuing the Animiru → Android TV port in C:\Users\mrcap\StudioProjects\AnimiruTV.
 Read docs/tv-port/README.md, docs/tv-port/STATE.md, docs/tv-port/TODO.md, and
-docs/tv-port/checkpoints.md first. C2 is complete. Start C3 — Playback on TV.
-Follow the agent workflow in README.md and update STATE.md before ending the session.
+docs/tv-port/checkpoints.md first. C3 is complete. Start C4 — Browse, Search, Extensions,
+Sources. Follow the agent workflow in README.md and update STATE.md before ending the session.
 ```
 
 ## Handoff log (append-only)
@@ -144,3 +153,10 @@ Follow the agent workflow in README.md and update STATE.md before ending the ses
 - Note: shell's global `credential.helper=helper-selector` pops an interactive selector for push; used stored GitHub credential via temporary `GIT_ASKPASS` (temp files deleted) to push non-interactively.
 - Docs updated for new remote layout (`origin` fork, `upstream` original), and this docs commit is pushed to `origin/tv-port`.
 - C3 — Playback on TV still next.
+
+### 2026-12-24 — session 8 (C3 playback on TV)
+
+- Added `TvPlayerActivity.kt` + `TvPlayerScreen.kt` under `app/src/tv/.../ui/tv/`, declared `TvPlayerActivity` in tv manifest, added TV player strings, changed details episode click to launch player (removed placeholder toast).
+- Key fixes during verification: seek units bug (`PlayerViewModel.seekBy` takes seconds; changed step from 10000ms to 10s); track selection switched to setting primary `sid`/`aid` + clearing `secondary-sid` (phone `selectSub` otherwise placed the new sub in secondary slot); avoid auto-hide races by waiting for root focus; confirmed focus return.
+- Verified with generated 3-min MKV (2 audio, 2 subtitle tracks) via LocalSource on `Television_720p`: playback renders; controls auto-hide/show; pause freezes position; resume advances; seek ±10s shows hint and moves position; subtitle menu selects Japanese (verified reopened Selected), audio menu selects Japanese Stereo (verified reopened Selected); speed cycles 1x→1.25x; aspect cycles Fit→Stretched; Back closes controls then exits to details; DB progress saved `user_last_second_seen=136000`, `state_total_seconds=180000`, `user_seen=1`; no app FATAL. Build `:app:spotlessApply :app:assembleTvDebug` → BUILD SUCCESSFUL.
+- Committed code `0cf37295c`; docs updated; TV emulator stopped after verification. Next: **C4 — Browse, Search, Extensions, Sources**.

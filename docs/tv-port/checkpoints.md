@@ -58,9 +58,10 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C3 — Playback on TV — *next*
+## C3 — Playback on TV — *complete*
 
 **Goal:** An episode plays from TV UI with remote-friendly controls.
+**Result:** `TvPlayerActivity` + `TvPlayerScreen` reuse `PlayerViewModel` / `MpvSurface` with TV D-pad controls (play/pause, ±10s seek, subtitle/audio track menus, speed, aspect, next episode, auto-hide controls). Verified with a local multi-track MKV on `Television_720p`; progress saved on exit. See `STATE.md` for evidence; remaining player polish tracked as T5 in `TODO.md`.
 
 **Tasks**
 - Launch player from episode click/OK; return cleanly to details.
@@ -76,7 +77,7 @@ Each checkpoint must leave the app **buildable and installable** on Android TV. 
 
 ---
 
-## C4 — Browse, Search, Extensions, Sources
+## C4 — Browse, Search, Extensions, Sources — *next*
 
 **Goal:** Content discovery and extension/source management usable on TV.
 

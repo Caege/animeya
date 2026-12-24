@@ -68,3 +68,14 @@ without having to press OK.
 **Problem:** TV details header is informational only; no focusable actions (add/remove library, refresh, mark previous seen, trackers, notes, related anime, source settings). Only the episode/season list is interactive.
 
 **Acceptance:** Add TV-focusable header actions as needed (at minimum add/remove library and refresh), plus route hooks for trackers/notes/related when their TV screens exist. Keep focus order predictable (header actions ↔ episodes) and verify on `Television_720p`.
+
+---
+
+## T5 — TV player polish (advanced controls)
+
+**Status:** open — target: C5/C7
+**Created:** 2026-12-24 (C3 scope trim)
+
+**Problem:** C3 TV player covers remote play/pause, ±10s seek, subtitle/audio track menus, speed cycle, aspect cycle, next episode, auto-hide controls and Back handling. Not yet exposed on TV: seekbar scrubbing, skip-intro button / AniSkip actions, episode picker inside player, custom buttons, subtitle/audio delay & appearance settings, add external subtitle/audio, sleep timer, playback speed preset picker (currently cycles fixed 0.5–2x presets), cast/quality hoster picker (ONLY best video path currently loaded automatically by `PlayerViewModel.loadHosters`). Decide which are needed; add if practical.
+
+**Acceptance:** At least seekbar scrubbing or a better seek UX and skip-intro action evaluated; anything still missing documented in `STATE.md`.
