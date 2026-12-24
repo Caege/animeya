@@ -48,7 +48,11 @@ import androidx.tv.material3.MaterialTheme as TvMaterialTheme
 private val TvNavRailWidth = 240.dp
 
 @Composable
-fun TvShell(onOpenAnime: (Long) -> Unit) {
+fun TvShell(
+    onOpenAnime: (Long) -> Unit,
+    onOpenBrowseSource: (Long) -> Unit,
+    onOpenSearch: () -> Unit,
+) {
     val tabs = TABS
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
     var contentFocusRequest by remember { mutableIntStateOf(0) }
@@ -110,15 +114,23 @@ fun TvShell(onOpenAnime: (Long) -> Unit) {
                 .padding(32.dp),
         ) {
             val tab = tabs[selectedIndex]
-            if (tab is TopLevelRoute.Library) {
-                TvLibraryScreen(
+            when (tab) {
+                is TopLevelRoute.Library -> TvLibraryScreen(
                     onOpenAnime = onOpenAnime,
                     onNavigateLeft = { railFocusRequesters.getOrNull(selectedIndex)?.requestFocus() },
                     focusRequest = contentFocusRequest,
                     modifier = Modifier.fillMaxSize(),
                 )
-            } else {
-                TvSectionPlaceholder(
+
+                is TopLevelRoute.Browse -> TvBrowseScreen(
+                    onOpenSource = onOpenBrowseSource,
+                    onOpenSearch = onOpenSearch,
+                    onNavigateLeft = { railFocusRequesters.getOrNull(selectedIndex)?.requestFocus() },
+                    focusRequest = contentFocusRequest,
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                else -> TvSectionPlaceholder(
                     tab = tab,
                     focusRequest = contentFocusRequest,
                     onNavigateLeft = { railFocusRequesters.getOrNull(selectedIndex)?.requestFocus() },

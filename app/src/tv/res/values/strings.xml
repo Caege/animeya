@@ -25,4 +25,26 @@
     <string name="tv_player_tracks">Tracks</string>
     <string name="tv_player_loading">Loading video…</string>
     <string name="tv_player_close_controls">Close controls</string>
+    <string name="tv_browse_tab_sources">Sources</string>
+    <string name="tv_browse_tab_extensions">Extensions</string>
+    <string name="tv_browse_tab_repositories">Repositories</string>
+    <string name="tv_browse_tab_search">Search</string>
+    <string name="tv_sources_loading">Loading sources…</string>
+    <string name="tv_refresh">Refresh</string>
+    <string name="tv_update_all">Update all</string>
+    <string name="tv_manage">Manage</string>
+    <string name="tv_add_repository">Add repository</string>
+    <string name="tv_delete">Delete</string>
+    <string name="tv_cancel">Cancel</string>
+    <string name="tv_retry">Retry</string>
+    <string name="tv_add">Add</string>
+    <string name="tv_no_repositories">No repositories yet. Add one to discover extensions.</string>
+    <string name="tv_repository_url_hint">Repository index URL</string>
+    <string name="tv_processing">Processing…</string>
+    <string name="tv_delete_repository">Delete repository?</string>
+    <string name="tv_search_hint">Search anime</string>
+    <string name="tv_search_button">Search</string>
+    <string name="tv_search_progress">Searching %1$d/%2$d sources…</string>
+    <string name="tv_search_no_results">No results found</string>
+    <string name="tv_search_prompt">Use the search field above and press Search to find anime.</string>
 </resources>

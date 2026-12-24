@@ -16,6 +16,8 @@ import androidx.tv.material3.darkColorScheme
 import androidx.tv.material3.lightColorScheme
 import eu.kanade.presentation.theme.TachiyomiTheme
 import mihon.core.navigation.AnimeRoute
+import mihon.core.navigation.BrowseSourceRoute
+import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.HomeRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.NavigatorDisplay
@@ -61,6 +63,10 @@ private fun TvNavHost() {
                 entry<HomeRoute> {
                     TvShell(
                         onOpenAnime = { animeId -> navigator.push(AnimeRoute(animeId)) },
+                        onOpenBrowseSource = { sourceId ->
+                            navigator.push(BrowseSourceRoute(sourceId = sourceId, listingQuery = null))
+                        },
+                        onOpenSearch = { navigator.push(GlobalSearchRoute()) },
                     )
                 }
                 entry<AnimeRoute> { route ->
@@ -68,6 +74,19 @@ private fun TvNavHost() {
                         animeId = route.animeId,
                         fromSource = route.fromSource,
                         onOpenAnime = { animeId -> navigator.push(AnimeRoute(animeId)) },
+                    )
+                }
+                entry<GlobalSearchRoute> { route ->
+                    TvGlobalSearchScreen(
+                        initialQuery = route.searchQuery.orEmpty(),
+                        onOpenAnime = { animeId -> navigator.push(AnimeRoute(animeId, fromSource = true)) },
+                    )
+                }
+                entry<BrowseSourceRoute> { route ->
+                    TvBrowseSourceScreen(
+                        sourceId = route.sourceId,
+                        listingQuery = route.listingQuery,
+                        onOpenAnime = { animeId -> navigator.push(AnimeRoute(animeId, fromSource = true)) },
                     )
                 }
             },
