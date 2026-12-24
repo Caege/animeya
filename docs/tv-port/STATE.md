@@ -6,7 +6,7 @@
 
 - **Updated:** 2026-12-24
 - **Branch:** `tv-port` (branched from `animiru-new-main` @ `1f93e2085`)
-- **HEAD:** `8399054ea` — `tv: C2 TV library, anime details, and navigation` (plus C2-close doc update)
+- **HEAD:** `5d58b5108` — `tv: standardize subtle focus scale, crisp borders, glow/shadow, and header spacing` (plus doc update)
 - **Current checkpoint:** **C2 complete** — next is C3
 - **Next checkpoint:** C3 — Playback on TV
 
@@ -121,3 +121,11 @@ Follow the agent workflow in README.md and update STATE.md before ending the ses
   - T1 regression verified: rail Down to `Updates` immediately shows Updates placeholder; Up back to `Library` immediately shows grid.
   - Headless TV emulator stopped after verification; `Medium_Phone` left as found.
 - **Next session:** start C3 — Playback on TV (see open decisions on player integration).
+
+### 2026-12-24 — session 5 (TV focus styling rework)
+
+- User feedback: headers/cards overlap because focused cards jump with big defaults (`1.12+`); requested subtle scale (`1.03–1.06`) + crisp focus border + shadow + extra top/bottom padding.
+- Added `TvFocusStyles.kt` (shared constants/helpers): cards/chips `1.04f`, rows/rail `1.03f`, full-area/message surfaces `1.0f`; 3dp primary focus border; resting 1dp borderVariant; soft `Glow` shadow (`primary 35%` on dark, black 55% on light, 14dp).
+- Applied to `TvLibraryCard`, category chips, `TvMessageSurface`, `TvListItemRow`, rail items, placeholder surfaces. Increased spacing: Library header bottom 20dp + grid top 8dp + grid spacing 20dp; chips row bottom 20dp; details heading bottom 14dp + list top 6dp + row spacing 12dp + row vertical padding 16dp. Fixed default category chip label (use `MR.strings.label_default`) and gave chips explicit resting/selected/focus colors.
+- Verified on `Television_720p` (now running as emulator-5554 after reboot): rail focus shows crisp border + soft glow; library card focus has 3dp border + subtle scale and clear gap below "Library" header; chips row ("Default" selected + "Favorites Test") shows proper pills and focused "Default" chip outline/glow without touching header; Up from first card moves to "Default" chip; Down/Up/OK navigation still works; details episode focus keeps clear gap below "Episodes" heading. Build `:app:spotlessApply :app:assembleTvDebug` → BUILD SUCCESSFUL; no app crash in logcat.
+- Committed code `5d58b5108`; TV headless emulator stopped after verification.
