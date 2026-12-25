@@ -1,15 +1,17 @@
 # AI Agent Handoff — Animiru Android TV Port
 
-Quick context for the next AI agent/developer picking up this repo. For full
-history and evidence, read [`docs/tv-port/STATE.md`](docs/tv-port/STATE.md),
+Quick context for the next AI agent/developer picking up this repo. **Read
+[`AGENT.md`](AGENT.md) first** for agent workflow/verification/push policy. For
+full history and evidence, read [`docs/tv-port/STATE.md`](docs/tv-port/STATE.md),
 [`docs/tv-port/README.md`](docs/tv-port/README.md),
-[`docs/tv-port/TODO.md`](docs/tv-port/TODO.md) and
-[`docs/tv-port/checkpoints.md`](docs/tv-port/checkpoints.md).
+[`docs/tv-port/TODO.md`](docs/tv-port/TODO.md),
+[`docs/tv-port/checkpoints.md`](docs/tv-port/checkpoints.md) and
+[`docs/tv-port/TV_WEBVIEW_NAVIGATION.md`](docs/tv-port/TV_WEBVIEW_NAVIGATION.md).
 
 ## Repo / branch / remotes
 
 - Working directory: `C:\Users\mrcap\StudioProjects\AnimiruTV`
-- Active branch: `tv-port` (clean working tree; latest pushed commit `e5cfaa5f8`)
+- Active branch: `tv-port` (latest code commit `3519cecdc`; 2026-12-25 docs/AGENT updates pushed together)
 - Remotes:
   - `origin` = fork `https://github.com/Caege/animeya.git`
   - `upstream` = `https://github.com/animiruorg/Animiru.git`
@@ -49,6 +51,7 @@ history and evidence, read [`docs/tv-port/STATE.md`](docs/tv-port/STATE.md),
 | `d211f0c92` | Add repository dialog: removed blanket Left/Right `onPreviewKeyEvent` on dialog overlay and added explicit per-control key navigation; Cancel ↔ Add now works and URL field has cursor keys; Delete/Confirm dialogs also contained. |
 | `86f002c5d` | HTTPS video playback (`loading failed` / TLS certificate verification failed on Anikoto/external streams): TV now calls `MpvConfig.copyFiles()` (via `AppGraph.mpvConfig`) from `TvMainActivity.onResume()` and `TvPlayerActivity.onCreate()`, creating `files/mpv/cacert.pem` + fonts/scripts. |
 | `8bf9c0500` | Source browser opened on unfiltered `Search(null)` instead of Popular: TV now passes `GetRemoteAnime.QUERY_POPULAR` from `TvApp` and `TvBrowseSourceScreen` defaults null to Popular. Anikoto initial list now matches its `/most-viewed` page. |
+| `3519cecdc` | TV WebView D-pad fixes (plus `TvWebViewNav` debug logs): call `WebView.requestFocus()` only when `!hasFocus()` (fixes MyAnimeList username→password DOM focus reset/scroll to top); discover non-semantic clickable extras (`cursor:pointer` + text, `tabindex=-1` when focused) so AniList `<div class="submit">Login</div>` is focusable/clickable instead of skipping to Forgot password. See `TV_WEBVIEW_NAVIGATION.md`. |
 
 Docs-only commits follow each fix (`37f9f9847`, `434a27cef`, `e5cfaa5f8`).
 Latest `STATE.md` snapshot line may name the last code commit; trust `git log -1`.
@@ -93,11 +96,15 @@ TV files live in `app/src/tv/java/eu/kanade/tachiyomi/ui/tv/` (plus
 - `TvTrackersScreen.kt` — MyAnimeList/AniList/Kitsu/Shikimori/Simkl/Bangumi/Hikka
   live login state; Kitsu username/password TV dialog; logout confirm dialog;
   OAuth entries open `TvOAuthScreen`.
-- `TvWebView.kt` — `TvWebViewContent`/`TvNavigableWebView`: JS spatial D-pad nav,
-  visible blue focus outline, synthetic tap on OK to open TV keyboard for form
-  fields, JS click for links/buttons; `TvOAuthScreen` (intercepts
-  `animiru://<provider>-auth`, calls tracker login, Retry/Back error panels);
-  `TvWebPageScreen` (generic source page, cookies shared with app cookie jar).
+- `TvWebView.kt` — `TvWebViewContent`/`TvNavigableWebView`: JS spatial D-pad nav
+  over semantic controls + non-semantic clickable extras (`cursor:pointer` +
+  text, `tabindex=-1` when focused), conditional `requestFocus()` only when
+  `!hasFocus()`, visible blue focus outline, synthetic tap on OK to open TV
+  keyboard for form fields, JS click for links/buttons; `TvOAuthScreen`
+  (intercepts `animiru://<provider>-auth`, calls tracker login, Retry/Back
+  error panels); `TvWebPageScreen` (generic source page, cookies shared with
+  app cookie jar). `TvWebViewNav` debug logs remain in this file; full
+  navigation/focus reference: `docs/tv-port/TV_WEBVIEW_NAVIGATION.md`.
 - `TvTrackLoginActivity.kt` — TV-safe external OAuth redirect target (returns to
   `TvMainActivity`; phone `TrackLoginActivity` removed from TV manifest).
 - `TvRoutes.kt`, `TvInfoScreens.kt` — nav keys, About/Notice screens.
@@ -187,7 +194,10 @@ Shared changes made for TV:
   actually added), Anikoto Episode 13 video playback verified (`0:01 / 23:42`,
   no TLS/loading errors), Anikoto initial Popular list matches `/most-viewed`
   (Solo Leveling S2, One Piece, Slime S4, Black Clover S2); Latest switches to a
-  distinct list and back.
+  distinct list and back. TV WebView D-pad fixes verified on debug: MyAnimeList
+  username↔password navigation works without focus reset and OK still opens TV
+  IME; AniList Down from Password focuses Login (`div.submit`, score 144 vs
+  Forgot password 190), Up returns to Password, OK clicks Login.
 - Build gates passed: `:app:spotlessCheck :app:assembleTvDebug
   :app:assembleMobileDebug`; release `:app:assembleTvRelease` (last build at
   15:26 after all fixes, `BUILD SUCCESSFUL in 2m 28s`).
@@ -209,10 +219,14 @@ See `docs/tv-port/TODO.md` for acceptance criteria:
   browse/playback now work; note Anikoto filters aren't exposed on TV yet.
 - **T7:** TV-friendly backup/restore & local-source folder pickers (currently
   `Phone only` notices).
-- Provider OAuth: final token redirect with a real account not exercised;
-  MyAnimeList/Shikimori/Simkl/Bangumi/Hikka pages share the same flow but weren't
-  individually loaded; Kitsu valid-credential path not tested (HTTP 400 failure
-  path was).
+- **T8 — tracker authentication is NOT verified with actual data/real accounts:**
+  only login UI/provider pages/D-pad-IME/failure paths/synthetic redirects and
+  temp-seeded logout were tested. No real successful OAuth token/code exchange,
+  valid-account Kitsu sign-in, or provider library sync completed on TV. AniList
+  final token redirect was not completed; MyAnimeList/Shikimori/Simkl/Bangumi/
+  Hikka pages share the flow but weren't individually completed; Kitsu
+  valid-credential path not tested (HTTP 400 failure path was). Do not claim
+  tracker authentication is verified until real-account evidence is recorded.
 - Source `Source page` WebView button is hidden for `LocalSource` and not yet
   tested on an online extension source; interactive Cloudflare on API calls still
   requires opening `Source page`.
@@ -222,7 +236,7 @@ See `docs/tv-port/TODO.md` for acceptance criteria:
 
 ## Recommended next steps
 
-1. Decide next goal: pick a TODO item (T2–T7), online extension/source verification
+1. Decide next goal: pick a TODO item (T2–T8), online extension/source verification
    (T6), physical Android TV QA, or production signing/distribution.
 2. For any change: keep TV UI in `app/src/tv`, don't alter phone behavior, run
    `spotlessApply/Check`, assemble TV debug, mobile debug, and TV release.

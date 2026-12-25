@@ -113,8 +113,27 @@ without having to press OK.
 
 ---
 
+## T8 — Verify tracker authentication end-to-end with actual data
+
+**Status:** open — target: post-C7
+**Created:** 2026-12-25
+**Area:** `TvTrackersScreen.kt`, `TvWebView.kt`, `TvOAuthScreen`, `TvTrackLoginActivity.kt`
+
+**Problem:** Tracker authentication is **not verified with actual data/real accounts**. TV work verified the login UI, provider login pages up to D-pad/IME interaction, failure panels, Kitsu HTTP 400 failure path, synthetic `animiru://anilist-auth#access_token=testtoken` redirect handling, and logout from temp-seeded fake AniList prefs — but no real account completed sign-in on TV:
+
+- AniList OAuth: real login page + Cloudflare Turnstile + D-pad/IME/field navigation verified, but final OAuth redirect/token exchange with real credentials was not completed; no real GraphQL viewer/library sync after login.
+- MyAnimeList, Shikimori, Simkl, Bangumi, Hikka OAuth: shared WebView/redirect implementation; MAL login page field navigation was exercised during focus debugging, but provider pages were not individually completed and no real token/code exchange or sync was verified.
+- Kitsu: dialog/IME/failure path (HTTP 400 with test credentials) verified; successful login with a valid account not verified.
+- `TvTrackLoginActivity` external redirect: synthetic URI handled and returned to TV shell; no real provider token/code response verified.
+- Provider-side tracking writes (episode progress/score/status) were not verified against a real signed-in account.
+
+**Acceptance:** Sign in successfully on TV with a real/test account for each supported tracker (or document per-provider blockers/limitations), verify Trackers shows the signed-in user and a real library/progress sync or update works, and record exact evidence in `STATE.md`. Use private/throwaway test accounts; never commit tokens, credentials, prefs, or test data.
+
+---
+
 ## Release / post-C7 follow-ups
 
 - **Physical TV device QA:** run the C7 QA checklist on real Android TV / Google TV hardware (remote hardware, sleep/resume, network loss, low RAM, DRM/CEC, launcher banner/icon).
 - **Production signing & distribution:** supply a real release keystore (`keystore.properties` or `ANIMIRU_GITHUB_RELEASE`) and distribute per-ABI APKs (`arm64-v8a` recommended for devices); current Gradle release defaults to debug/store signing.
 - **Online verification (T6):** network was reachable in C6/C7, but extension store fetch/install/update, online source browse/search and Cloudflare-protected source flows on an installed extension still need a dedicated pass; `Source page` web workaround is untested on an online source.
+- **Tracker authentication with actual data (T8):** tracker sign-in has not been verified end-to-end with real accounts; see T8 above. Do not report tracker authentication as verified until real successful sign-in and sync evidence is recorded in `STATE.md`.

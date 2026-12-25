@@ -144,7 +144,10 @@ Sub-tabs (Left/Right on the sub-tab row, **Down** into the list):
 - **Trackers** — MyAnimeList, AniList, Kitsu, Shikimori, Simkl, Bangumi, Hikka. Shows signed-in
   state and username; **Sign out** asks for confirmation. Kitsu opens a username/password
   dialog; other services open their sign-in page in the in-app browser. Jellyfin tracking is
-  automatic through the Jellyfin source.
+  automatic through the Jellyfin source. **Note:** tracker sign-in UI, provider login pages,
+  remote field navigation, and error paths have been tested, but successful authentication with
+  real accounts has **not** been verified end-to-end on TV yet (see T8 in
+  `docs/tv-port/TODO.md`). If a provider sign-in fails, you can sign in with the phone app.
 - **Downloads** — download queue; **Start/Pause** and **OK** to cancel an item (empty queue shows
   a message).
 - **Airing calendar** — upcoming episodes grouped by date, with local airing times. **OK** on a
@@ -174,8 +177,8 @@ touch UI:
 Known gaps tracked for later polish (see `docs/tv-port/TODO.md`): library search/filters/sorting
 and multi-select actions (T3), details header actions such as add/remove library or trackers
 (T4), advanced player extras such as seekbar scrubbing/skip-intro/subtitle delay/custom buttons
-(T5), source options/migration and extension search/details (T6), and TV-native file/folder
-pickers (T7).
+(T5), source options/migration and extension search/details (T6), TV-native file/folder
+pickers (T7), and end-to-end tracker authentication verification with real accounts (T8).
 
 ---
 
@@ -201,4 +204,6 @@ pickers (T7).
 
 Build commands, architecture, focus conventions, test data and checkpoint history live in
 [`docs/tv-port/`](docs/tv-port/README.md) — start with `README.md`, `STATE.md`,
-`checkpoints.md`, `TODO.md` and `BUILD_COMMANDS.md`.
+`checkpoints.md`, `TODO.md` and `BUILD_COMMANDS.md`. WebView spatial navigation/DOM focus details
+are in [`docs/tv-port/TV_WEBVIEW_NAVIGATION.md`](docs/tv-port/TV_WEBVIEW_NAVIGATION.md), and AI
+agent workflow/push policy is in [`AGENT.md`](AGENT.md).
