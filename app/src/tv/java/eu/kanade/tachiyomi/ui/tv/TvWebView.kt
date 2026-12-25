@@ -6,8 +6,10 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
 import android.os.SystemClock
+import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.webkit.ConsoleMessage
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
@@ -58,12 +60,15 @@ import mihon.app.di.appGraph
 import androidx.compose.ui.res.stringResource as composeStringResource
 import androidx.tv.material3.MaterialTheme as TvMaterialTheme
 
+private const val TAG = "TvWebViewNav"
+
 @SuppressLint("ViewConstructor")
 private class TvNavigableWebView(context: Context) : WebView(context) {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val keyCode = event.keyCode
         if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
+            Log.d(TAG, "key ${KeyEvent.keyCodeToString(keyCode)} action=${event.action} repeat=${event.repeatCount}")
             if (event.action == KeyEvent.ACTION_DOWN) {
                 activateOrTap()
             }
@@ -78,6 +83,7 @@ private class TvNavigableWebView(context: Context) : WebView(context) {
             else -> false
         }
         if (!isNavigationKey) return super.dispatchKeyEvent(event)
+        Log.d(TAG, "key ${KeyEvent.keyCodeToString(keyCode)} action=${event.action} repeat=${event.repeatCount}")
         if (event.action == KeyEvent.ACTION_DOWN) {
             when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP -> navigate(0, -1)
@@ -90,30 +96,47 @@ private class TvNavigableWebView(context: Context) : WebView(context) {
     }
 
     private fun navigate(dx: Int, dy: Int) {
+        Log.d(TAG, "navigate start dx=$dx dy=$dy view=${width}x$height")
         evaluateJavascript(spatialNavScript(dx, dy)) { result ->
-            if (result == "\"editable\"") {
-                requestFocus()
+            val editable = result == "\"editable\""
+            Log.d(TAG, "navigate result dx=$dx dy=$dy raw=$result editable=$editable")
+            if (editable) {
+                if (hasFocus()) {
+                    Log.d(TAG, "requestFocus(WebView) skipped alreadyHasFocus=true")
+                } else {
+                    val focused = requestFocus()
+                    Log.d(TAG, "requestFocus(WebView) result=$focused")
+                }
             }
         }
     }
 
     private fun activateOrTap() {
+        Log.d(TAG, "activateOrTap start view=${width}x$height")
         evaluateJavascript(activationScript()) { result ->
             val value = result?.trim('"').orEmpty()
+            Log.d(TAG, "activate result raw=$result parsed=$value")
             if (value.startsWith("editable|")) {
                 val parts = value.split("|")
-                val rx = parts.getOrNull(1)?.toFloatOrNull() ?: return@evaluateJavascript
-                val ry = parts.getOrNull(2)?.toFloatOrNull() ?: return@evaluateJavascript
+                val rx = parts.getOrNull(1)?.toFloatOrNull()
+                val ry = parts.getOrNull(2)?.toFloatOrNull()
+                if (rx == null || ry == null) {
+                    Log.d(TAG, "activate editable parse failed parts=$parts")
+                    return@evaluateJavascript
+                }
                 val x = rx.coerceIn(0f, 1f) * width
                 val y = ry.coerceIn(0f, 1f) * height
+                Log.d(TAG, "activate editable rx=$rx ry=$ry x=$x y=$y view=${width}x$height")
                 val downTime = SystemClock.uptimeMillis()
                 val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0)
-                dispatchTouchEvent(down)
+                val downDispatched = dispatchTouchEvent(down)
                 down.recycle()
+                Log.d(TAG, "tap DOWN x=$x y=$y dispatched=$downDispatched")
                 postDelayed({
                     val up = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y, 0)
-                    dispatchTouchEvent(up)
+                    val upDispatched = dispatchTouchEvent(up)
                     up.recycle()
+                    Log.d(TAG, "tap UP x=$x y=$y dispatched=$upDispatched")
                 }, 60)
             }
         }
@@ -164,6 +187,7 @@ internal fun TvWebViewContent(
         modifier = modifier,
         factory = { context ->
             TvNavigableWebView(context).apply {
+                Log.d(TAG, "WebView init url=${redactUrl(url)}")
                 setBackgroundColor(android.graphics.Color.BLACK)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
@@ -188,10 +212,14 @@ internal fun TvWebViewContent(
                     override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean =
                         shouldOverride(url.toUri())
 
-                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = Unit
+                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                        Log.d(TAG, "onPageStarted url=${redactUrl(url)}")
+                    }
 
                     override fun onPageFinished(view: WebView, url: String?) {
+                        Log.d(TAG, "onPageFinished url=${redactUrl(url)}")
                         view.evaluateJavascript(focusStyleScript(), null)
+                        view.evaluateJavascript(focusEventsDebugScript(), null)
                     }
 
                     override fun onReceivedError(
@@ -199,6 +227,12 @@ internal fun TvWebViewContent(
                         request: WebResourceRequest,
                         error: WebResourceError,
                     ) {
+                        Log.d(
+                            TAG,
+                            "onReceivedError mainFrame=${request.isForMainFrame} url=${redactUrl(
+                                request.url.toString(),
+                            )} detail=${error.description}",
+                        )
                         if (request.isForMainFrame) {
                             val detail = error.description?.toString().orEmpty()
                             currentOnMainFrameError(detail.ifBlank { "Network error" })
@@ -210,6 +244,7 @@ internal fun TvWebViewContent(
                         handler: SslErrorHandler,
                         error: SslError,
                     ) {
+                        Log.d(TAG, "onReceivedSslError error=$error")
                         handler.cancel()
                         currentOnMainFrameError("SSL certificate error")
                     }
@@ -218,13 +253,31 @@ internal fun TvWebViewContent(
                         view: WebView,
                         detail: RenderProcessGoneDetail,
                     ): Boolean {
+                        Log.d(TAG, "onRenderProcessGone didCrash=${detail.didCrash()}")
                         currentOnMainFrameError("Web page renderer stopped")
                         return true
                     }
                 }
-                webChromeClient = WebChromeClient()
+                webChromeClient = object : WebChromeClient() {
+                    override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
+                        val message = consoleMessage.message()
+                        if (message.startsWith("[TVNAV]") ||
+                            consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR
+                        ) {
+                            Log.d(
+                                TAG,
+                                "JS console level=${consoleMessage.messageLevel()} ${consoleMessage.sourceId()}:${consoleMessage.lineNumber()} $message",
+                            )
+                            return true
+                        }
+                        return super.onConsoleMessage(consoleMessage)
+                    }
+                }
                 loadUrl(url)
-                post { requestFocus() }
+                post {
+                    val focused = requestFocus()
+                    Log.d(TAG, "post-load requestFocus result=$focused")
+                }
             }
         },
     )
@@ -233,10 +286,46 @@ internal fun TvWebViewContent(
 private fun spatialNavScript(dx: Int, dy: Int): String {
     val template = """
         (function(dx, dy) {
+          function describeEl(el) {
+            if (!el) return 'null';
+            if (el === document.body) return 'body';
+            if (el === document.documentElement) return 'html';
+            var tag = (el.tagName || '').toLowerCase();
+            var id = el.id ? '#' + el.id : '';
+            var cls = typeof el.className === 'string' ? el.className.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+            var name = el.getAttribute ? (el.getAttribute('name') || '') : '';
+            var type = el.getAttribute ? (el.getAttribute('type') || '') : '';
+            var ph = el.getAttribute ? (el.getAttribute('placeholder') || '') : '';
+            var aria = el.getAttribute ? (el.getAttribute('aria-label') || '') : '';
+            var text = (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+            var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+            var rect = r ? 'rect=' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) : 'rect=n/a';
+            var center = r ? 'center=' + Math.round(r.left + r.width / 2) + ',' + Math.round(r.top + r.height / 2) : 'center=n/a';
+            return tag + id + (cls ? '.' + cls : '') + '[type=' + type + ',name=' + name + ',ph=' + ph + ',aria=' + aria + ',text="' + text + '",' + rect + ',' + center + ']';
+          }
+          console.log('[TVNAV] NAV dx=' + dx + ' dy=' + dy + ' viewport=' + window.innerWidth + 'x' + window.innerHeight + ' scroll=' + window.scrollX + ',' + window.scrollY);
           var tagged = document.querySelectorAll('[data-tv-focus]');
+          console.log('[TVNAV] clearing tagged count=' + tagged.length);
           for (var t = 0; t < tagged.length; t++) tagged[t].removeAttribute('data-tv-focus');
           var sel = 'a[href],button,input,select,textarea,[role="button"],[tabindex]:not([tabindex="-1"])';
-          var all = Array.prototype.slice.call(document.querySelectorAll(sel));
+          var baseEls = Array.prototype.slice.call(document.querySelectorAll(sel));
+          var extraTags = Array.prototype.slice.call(document.querySelectorAll('div,span,li,label,p'));
+          var extraEls = extraTags.filter(function(el) {
+            if (el.matches(sel)) return false;
+            if (el.closest(sel)) return false;
+            if (el.querySelector(sel)) return false;
+            if (getComputedStyle(el).cursor !== 'pointer') return false;
+            if (!(el.textContent || '').replace(/\s+/g, ' ').trim()) return false;
+            return true;
+          });
+          var leafExtras = extraEls.filter(function(el) {
+            for (var k = 0; k < extraEls.length; k++) {
+              if (extraEls[k] !== el && el.contains(extraEls[k])) return false;
+            }
+            return true;
+          });
+          var all = baseEls.concat(leafExtras);
+          console.log('[TVNAV] clickable extras base=' + baseEls.length + ' extra=' + leafExtras.length);
           function isEditable(el) {
             if (!el) return false;
             var tag = el.tagName;
@@ -257,49 +346,86 @@ private fun spatialNavScript(dx: Int, dy: Int): String {
             return true;
           }
           var els = all.filter(visible);
+          console.log('[TVNAV] candidates all=' + all.length + ' visible=' + els.length + (els.length > 40 ? ' (showing first 40)' : ''));
+          for (var vi = 0; vi < els.length && vi < 40; vi++) {
+            console.log('[TVNAV] visible[' + vi + '] ' + describeEl(els[vi]) + (isEditable(els[vi]) ? ' EDITABLE' : ''));
+          }
           if (els.length === 0) {
+            console.log('[TVNAV] no visible candidates -> scrollBy dx*0.5w dy*0.5h');
             window.scrollBy(dx * window.innerWidth * 0.5, dy * window.innerHeight * 0.5);
             return 'other';
           }
           var cur = document.activeElement;
           var curValid = cur && cur !== document.body && els.indexOf(cur) >= 0;
+          console.log('[TVNAV] active=' + describeEl(cur) + ' valid=' + curValid + ' inVisibleList=' + (els.indexOf(cur) >= 0) + ' isEditable=' + isEditable(cur));
           var best = null;
           if (!curValid) {
             for (var i = 0; i < els.length; i++) {
               if (isEditable(els[i])) { best = els[i]; break; }
             }
             if (!best) best = els[0];
+            console.log('[TVNAV] initial selection (no valid active) best=' + describeEl(best));
           } else {
             var cr = cur.getBoundingClientRect();
             var ccx = cr.left + cr.width / 2;
             var ccy = cr.top + cr.height / 2;
+            console.log('[TVNAV] current center=' + Math.round(ccx) + ',' + Math.round(ccy) + ' rect=' + Math.round(cr.left) + ',' + Math.round(cr.top) + ' ' + Math.round(cr.width) + 'x' + Math.round(cr.height));
             var bestScore = Infinity;
             for (var j = 0; j < els.length; j++) {
               var el = els[j];
-              if (el === cur || el.contains(cur) || cur.contains(el)) continue;
+              if (el === cur || el.contains(cur) || cur.contains(el)) {
+                console.log('[TVNAV] candidate[' + j + '] ' + describeEl(el) + ' skip=contains/self');
+                continue;
+              }
               var r = el.getBoundingClientRect();
               var ex = r.left + r.width / 2;
               var ey = r.top + r.height / 2;
               var ddx = ex - ccx;
               var ddy = ey - ccy;
-              if (dx > 0 && ddx <= 2) continue;
-              if (dx < 0 && ddx >= -2) continue;
-              if (dy > 0 && ddy <= 2) continue;
-              if (dy < 0 && ddy >= -2) continue;
+              if (dx > 0 && ddx <= 2) {
+                console.log('[TVNAV] candidate[' + j + '] ' + describeEl(el) + ' ddx=' + Math.round(ddx) + ' ddy=' + Math.round(ddy) + ' reject=direction dx=' + dx);
+                continue;
+              }
+              if (dx < 0 && ddx >= -2) {
+                console.log('[TVNAV] candidate[' + j + '] ' + describeEl(el) + ' ddx=' + Math.round(ddx) + ' ddy=' + Math.round(ddy) + ' reject=direction dx=' + dx);
+                continue;
+              }
+              if (dy > 0 && ddy <= 2) {
+                console.log('[TVNAV] candidate[' + j + '] ' + describeEl(el) + ' ddx=' + Math.round(ddx) + ' ddy=' + Math.round(ddy) + ' reject=direction dy=' + dy);
+                continue;
+              }
+              if (dy < 0 && ddy >= -2) {
+                console.log('[TVNAV] candidate[' + j + '] ' + describeEl(el) + ' ddx=' + Math.round(ddx) + ' ddy=' + Math.round(ddy) + ' reject=direction dy=' + dy);
+                continue;
+              }
               var primary = dx !== 0 ? Math.abs(ddx) : Math.abs(ddy);
               var cross = dx !== 0 ? Math.abs(ddy) : Math.abs(ddx);
               var score = primary + cross * 2.5;
-              if (score < bestScore) { bestScore = score; best = el; }
+              var improves = score < bestScore;
+              console.log('[TVNAV] candidate[' + j + '] ' + describeEl(el) + ' ddx=' + Math.round(ddx) + ' ddy=' + Math.round(ddy) + ' primary=' + Math.round(primary) + ' cross=' + Math.round(cross) + ' score=' + Math.round(score) + ' improves=' + improves);
+              if (improves) { bestScore = score; best = el; }
             }
             if (!best) {
+              console.log('[TVNAV] no directional candidate -> scrollBy dx*0.5w dy*0.5h');
               window.scrollBy(dx * window.innerWidth * 0.5, dy * window.innerHeight * 0.5);
               return 'other';
             }
+            console.log('[TVNAV] BEST ' + describeEl(best) + ' score=' + Math.round(bestScore));
           }
           best.setAttribute('data-tv-focus', '1');
+          var addedTabindex = false;
+          if (best.tabIndex < 0) {
+            best.setAttribute('tabindex', '-1');
+            addedTabindex = true;
+          }
+          var scrollBeforeX = window.scrollX;
+          var scrollBeforeY = window.scrollY;
           best.focus();
+          var activeAfter = document.activeElement;
           try { best.scrollIntoView({block: 'center', inline: 'center'}); } catch (e) { best.scrollIntoView(); }
-          return isEditable(best) ? 'editable' : 'other';
+          var kind = isEditable(best) ? 'editable' : 'other';
+          console.log('[TVNAV] FOCUS best=' + describeEl(best) + ' addedTabindex=' + addedTabindex + ' focusWorked=' + (activeAfter === best) + ' activeAfter=' + describeEl(activeAfter) + ' kind=' + kind + ' dataTvFocusCount=' + document.querySelectorAll('[data-tv-focus="1"]').length + ' scroll=' + scrollBeforeX + ',' + scrollBeforeY + '->' + window.scrollX + ',' + window.scrollY);
+          return kind;
         })(__DX__, __DY__);
     """.trimIndent()
     return template
@@ -316,6 +442,46 @@ private fun focusStyleScript(): String = """
       (document.head || document.documentElement).appendChild(s);
     })();
 """.trimIndent()
+
+private fun focusEventsDebugScript(): String = """
+    (function() {
+      if (window.__tvFocusDebugInstalled) return;
+      window.__tvFocusDebugInstalled = true;
+      function d(el) {
+        if (!el) return 'null';
+        if (el === document.body) return 'body';
+        if (el === document.documentElement) return 'html';
+        var tag = (el.tagName || '').toLowerCase();
+        var id = el.id ? '#' + el.id : '';
+        var type = el.getAttribute ? (el.getAttribute('type') || '') : '';
+        var name = el.getAttribute ? (el.getAttribute('name') || '') : '';
+        var ph = el.getAttribute ? (el.getAttribute('placeholder') || '') : '';
+        return tag + id + '[type=' + type + ',name=' + name + ',ph=' + ph + ']';
+      }
+      document.addEventListener('focusin', function(e) {
+        console.log('[TVNAV] EVENT focusin target=' + d(e.target) + ' active=' + d(document.activeElement));
+      }, true);
+      document.addEventListener('focusout', function(e) {
+        console.log('[TVNAV] EVENT focusout target=' + d(e.target) + ' related=' + d(e.relatedTarget) + ' active=' + d(document.activeElement));
+      }, true);
+      console.log('[TVNAV] focus event listeners installed url=' + window.location.host + window.location.pathname);
+    })();
+""".trimIndent()
+
+private fun redactUrl(url: String?): String {
+    if (url == null) return "null"
+    return runCatching {
+        val uri = Uri.parse(url)
+        val suffix = if (!uri.query.isNullOrEmpty() ||
+            !uri.encodedFragment.isNullOrEmpty()
+        ) {
+            " (query/fragment redacted)"
+        } else {
+            ""
+        }
+        "${uri.scheme}://${uri.authority}${uri.path.orEmpty()}$suffix"
+    }.getOrDefault("<unparseable>")
+}
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
