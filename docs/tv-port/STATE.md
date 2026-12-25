@@ -9,7 +9,7 @@
 - **Remotes:** `origin` = fork <https://github.com/Caege/animeya.git> (renamed from `Caege/Animiru`; still forked from `animiruorg/Animiru`); `upstream` = <https://github.com/animiruorg/Animiru.git>. `animiru-new-main` mirrors upstream and tracks `upstream/animiru-new-main`; push TV work to `origin tv-port`. `Caege/animeruTv` is an old standalone non-fork copy — ignore.
 - **HEAD:** `3519cecdc` - `tv: fix WebView D-pad focus reset and non-semantic button discovery` (latest code commit; docs/AGENT updates in follow-up commits; see `git log -3`)
 - **Current checkpoint:** **C7 complete** + post-C7 fixes (Add repository dialog focus; Anikoto HTTPS playback TLS; source browser initial Popular listing; TV WebView focus reset; non-semantic clickable buttons e.g. AniList Login) - all planned checkpoints (C0-C7) done; backlog T2-T8 and release/distribution follow-ups in `TODO.md`
-- **Next checkpoint:** none planned - optional follow-ups / physical device QA / release distribution / T8 real-account tracker verification
+- **Next checkpoint:** none planned - optional follow-ups / physical device QA / release distribution / T8 real-account tracker verification; phone Settings audit in `PHONE_SETTINGS_AUDIT.md` (T9)
 
 ## Checkpoint log
 
@@ -37,6 +37,7 @@ See `TODO.md` for details/acceptance.
 | T5 | open | TV player polish (seekbar scrub, skip-intro, episode picker, delay settings, custom buttons, quality/hoster picker) | C5/C7 |
 | T6 | open | TV Browse/Search/Extensions polish (source options/filters/search, extension search/details, real online/install verification) | C5/C6/C7 |
 | T8 | open | Verify tracker authentication end-to-end with actual accounts/data (OAuth token exchange + real sync; Kitsu valid account) | post-C7 |
+| T9 | open | Expand TV Settings from phone settings audit (`PHONE_SETTINGS_AUDIT.md`): phase-1 remote-friendly settings + phase-2 backlog | post-C7 |
 
 ## C2 decisions (resolved)
 
@@ -317,3 +318,11 @@ the session; push completed verified steps to origin tv-port per AGENT.md.
 - Added `docs/tv-port/TV_WEBVIEW_NAVIGATION.md` (full D-pad spatial navigation/DOM focus/synthetic IME system reference, source map, AI/agent pitfalls) and linked it from `docs/tv-port/README.md`; added `AGENT.md` with agent workflow, verification gates, and step-based commit/push policy (push completed verified steps to `origin tv-port`).
 - **Documented explicitly that tracker authentication is NOT verified with actual data/real accounts (new TODO T8):** only login UI/provider pages/D-pad-IME/synthetic redirect/temp-seeded logout/Kitsu HTTP 400 failure path were exercised; no real successful OAuth exchange or valid-account Kitsu login or remote library sync occurred. Updated `STATE.md`, `TODO.md`, `README.md`, `TV-README.md`, and `AI_HANDOFF.md`.
 - Build gate: `:app:spotlessApply :app:assembleTvDebug`, then `:app:spotlessCheck :app:assembleMobileDebug` → **BUILD SUCCESSFUL**. Code committed as `3519cecdc`; docs/AGENT updates in follow-up docs commit; pushed to `origin tv-port`.
+
+### 2026-12-25 - session 17 (phone settings audit for TV)
+
+- Installed provided phone APK `Animiru-arm64-v8a-v0.20.1.2.apk` (`xyz.Quickdev.Animiru.mi`, versionName 0.20.1.2, versionCode 158) on `Medium_Phone` emulator, completed onboarding, and walked every **Settings** category/dialog: Appearance, Library, Downloads, Tracking, Connections, Browse, Data and storage, Security and privacy, Advanced, About (plus conditional dialogs/options).
+- Wrote `docs/tv-port/PHONE_SETTINGS_AUDIT.md`: full per-setting tables with observed options/defaults, TV decision (Port / Port later / Do not port / Already on TV), rationale, TV UI guidance, rollout phases, version-skew notes, and open questions. Linked from `docs/tv-port/README.md`; added backlog item **T9** and snapshot note.
+- High-value findings: date/time/timezone formatting is hardcoded/ISO on TV screens; shared prefs already read by TV code (`hideInLibraryItems`, content warnings, library/download preferences, shared `PlayerViewModel`) can be exposed with TV UI; TV already covers Trackers hub, Extension stores, About, TV onboarding, AMOLED toggle, Incognito; phone-only/touch/OS-specific settings (Tablet UI, swipes, external downloader, Discord, SAF storage/backups/export, notifications/secure screen/biometrics, crash logs/clear database/installer picker, app language until TV i18n) should stay out.
+- Verification: research only (no app code/resources changed, docs-only). Device interactions on phone emulator; local emulator state changed (onboarding done, storage folder `/storage/emulated/0/Download/Animiru`); no screenshots/credentials committed. Emulator left running on phone app.
+- Next: implement T9 Phase 1 settings in TV with D-pad verification on `Television_720p`; note workspace source/APK skew (Airing calendar settings category in source only, library grouping label, APK-only Refresh library covers).

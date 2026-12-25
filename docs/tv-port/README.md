@@ -13,7 +13,8 @@ Written so a fresh agent/session can resume at any checkpoint with **zero prior 
 6. `TODO.md` — tracked follow-ups/backlog items (e.g. T1).
 7. `../../TV-README.md` — user-facing guide for the Animiru TV build.
 8. `TV_WEBVIEW_NAVIGATION.md` — TV WebView D-pad spatial navigation, DOM focus, synthetic tap/IME, limitations, and pitfalls.
-9. `../../AGENT.md` — AI agent workflow, verification gates, and step-based commit/push policy.
+9. `../../AGENT.md` - AI agent workflow, verification gates, and step-based commit/push policy.
+10. `PHONE_SETTINGS_AUDIT.md` - phone Settings audit (v0.20.1.2) with per-setting TV port decisions and rollout plan.
 
 ## Project facts
 

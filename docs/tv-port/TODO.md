@@ -131,6 +131,22 @@ without having to press OK.
 
 ---
 
+## T9 - Port phone settings to TV using audit decisions
+
+**Status:** open
+**Created:** 2026-12-25
+**Area:** `TvSettingsScreen.kt`, `TvApp.kt`, `TvMoreScreen.kt`, TV date/time formatting; research in `PHONE_SETTINGS_AUDIT.md`
+
+**Problem:** TV Settings is a flat list of 8 toggles; the phone Settings screen has many more remote-relevant options (date/time format, library updates, downloads, content warnings, tracking behavior, WebView/network maintenance) that currently cannot be changed on TV. `PHONE_SETTINGS_AUDIT.md` records every phone Settings row visited on the v0.20.1.2 APK with a Port / Port later / Do not port decision.
+
+**Phase 1 candidates (see audit for full tables/rationale):** date/time format + relative timestamps (with TV date formatter updates in Airing/Updates/History), hide entries already in library, allowed content warnings + apply to installed extensions (TV confirm dialog instead of biometrics), library update interval/restrictions/categories/dynamic category updates/metadata refresh/smart update/season toggles, download Wi-Fi/delete/fillermark/auto-download/download-ahead prefs, tracking update-after-watching + smart sync seasons, keep existing 8 toggles grouped logically.
+
+**Explicitly not porting:** phone-only/touch surfaces listed in the audit (Tablet UI, swipes, external downloader, Discord, storage pickers/backups/export, notifications/secure screen/biometrics, crash logs/verbose logging/clear database/installer picker, About extras, app language until TV i18n exists, etc.).
+
+**Acceptance:** TV Settings grouped by category with D-pad-only navigation/dialogs; ported toggles/lists write shared preferences and are verified on `Television_720p` (focus dumps + toggle persistence + no FATAL); `:app:spotlessCheck :app:assembleTvDebug :app:assembleMobileDebug` pass; update `STATE.md`/user docs with what was verified.
+
+---
+
 ## Release / post-C7 follow-ups
 
 - **Physical TV device QA:** run the C7 QA checklist on real Android TV / Google TV hardware (remote hardware, sleep/resume, network loss, low RAM, DRM/CEC, launcher banner/icon).
